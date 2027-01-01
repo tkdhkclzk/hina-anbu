@@ -230,7 +230,7 @@
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
   </section>
 
-  <footer>날씨는 서울 기준이에요. 몸이 불편하시면 가족이나 가까운 병원에 먼저 알려 주세요.</footer>
+  <footer>날씨는 서울 기준이에요. 몸이 불편하시면 가족이나 가까운 병원에 먼저 알려 주세요.<br>© 2027 히나안부. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
 </main>
 
 <div class="actions">
@@ -759,6 +759,25 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
     else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span><span class="share-line">보내기</span>', 2500); }
   } catch (e) {}
 });
+</script>
+<!-- hina-copy-protect -->
+<style>
+  body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none; }
+  body input, body textarea, body [contenteditable] { -webkit-user-select:text !important; user-select:text !important; }
+  img, svg { -webkit-user-drag:none; }
+</style>
+<script>
+(function(){
+  function editable(e){ var t=e.target; return t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable); }
+  ["contextmenu","selectstart","dragstart","copy","cut"].forEach(function(type){
+    document.addEventListener(type, function(e){ if(!editable(e)) e.preventDefault(); }, {capture:true});
+  });
+  document.addEventListener("keydown", function(e){
+    if(editable(e)) return;
+    var k=(e.key||"").toLowerCase();
+    if((e.ctrlKey||e.metaKey) && (k==="c"||k==="x")) e.preventDefault();
+  }, {capture:true});
+})();
 </script>
 </body>
 </html>
