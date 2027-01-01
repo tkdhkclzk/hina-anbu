@@ -246,7 +246,7 @@
       <button id="findRefreshBtn" type="button">🔄 새 그림</button>
     </div>
     <button id="hintBtn" type="button">💡 힌트 보기 · 1곳 찾아줘요</button>
-    <p id="findMsg" aria-live="polite"></p>
+    <p id="findMsg" aria-live="polite"></p><button id="findNewInlineBtn" type="button" style="display:none;background:#2e7d32;color:#fff;border:0;border-radius:14px;padding:16px 20px;font-size:26px;font-weight:900;cursor:pointer">🔄 새 그림 바로 하기</button>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
   </section>
 
@@ -665,7 +665,7 @@ try {
     const total=hardMode?7:3;
     document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;var side=document.getElementById("findCountSide");if(side)side.textContent=`· 틀린 곳 ${total}곳`;
     document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 천천히 살펴보세요.":"위·아래 그림에서 다른 곳을 눌러 보세요.";
-    msg.textContent=""; againBtn.classList.remove("show");
+    msg.textContent=""; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";
     // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
     const candidates=[];
     scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
@@ -718,7 +718,7 @@ try {
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;var side2=document.getElementById("findCountSide");if(side2)side2.textContent=found>=total?"· 다 찾았어요! 🎉":`· 틀린 곳 ${total}곳 중 ${found}곳 찾음`;
-          if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
+          if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
           return;
         }
@@ -741,6 +741,7 @@ try {
   hardBtn.addEventListener("click",()=>setMode(true));
   refreshBtn.addEventListener("click",()=>startGame(false));
   againBtn.addEventListener("click",()=>startGame(false));
+  document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
     const target=currentDiff.find(d=>!currentFound.has(d.key));
