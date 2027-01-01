@@ -386,7 +386,7 @@ loadWeather();
     switch(type){
       case "sun": return alt
         ? `<g ${tr}><path d="M14 -26 A30 30 0 1 0 14 26 A23 23 0 1 1 14 -26Z" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/></g>`
-        : `<g ${tr}><circle r="20" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${27*Math.cos(a*Math.PI/180)}" y1="${27*Math.sin(a*Math.PI/180)}" x2="${36*Math.cos(a*Math.PI/180)}" y2="${36*Math.sin(a*Math.PI/180)}" stroke="${INK}" stroke-width="3"/>`).join("")}<circle cx="-6" cy="-3" r="2.5" fill="${INK}"/><circle cx="7" cy="-3" r="2.5" fill="${INK}"/><path d="M-7 7 Q0 13 8 7" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+        : `<g ${tr}><circle r="20" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${27*Math.cos(a*Math.PI/180)}" y1="${27*Math.sin(a*Math.PI/180)}" x2="${36*Math.cos(a*Math.PI/180)}" y2="${36*Math.sin(a*Math.PI/180)}" stroke="${INK}" stroke-width="3"/>`).join("")}<circle r="11" fill="none" stroke="${INK}" stroke-width="2"/></g>`;
       case "cloud": return `<g ${tr}><ellipse cx="-18" cy="6" rx="22" ry="13" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="4" cy="-4" rx="24" ry="17" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="24" cy="7" rx="19" ry="12" fill="${f}" stroke="${INK}" stroke-width="3"/></g>`;
       case "mountain": return `<g ${tr}><path d="M-55 35 L0 -42 L55 35Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?"":`<path d="M-14 -22 L0 -42 L15 -21 L6 -16 L0 -23 L-7 -15Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-30 35 L-8 2 M28 35 L10 0" stroke="${INK}" stroke-width="2"/></g>`;
       case "house": return `<g ${tr}><rect x="-42" y="-8" width="84" height="55" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-52 -8 L0 -44 L52 -8Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><rect x="-11" y="14" width="22" height="33" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><rect x="-34" y="4" width="17" height="17" fill="${alt?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><rect x="18" y="4" width="17" height="17" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-34 12.5 H-17 M18 12.5 H35" stroke="${INK}" stroke-width="2"/>${alt?`<rect x="26" y="-52" width="12" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-60" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="43" cy="-70" r="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}</g>`;
@@ -431,28 +431,47 @@ loadWeather();
       ["mushroom",112,212,.9,1],["mushroom",292,218,.75,0],["rabbit",196,210,.9,1],["flower",262,226,.8,1],
       ["flower",140,228,.7,0],["bird",150,58,.8,1],["butterfly",268,96,.75,1]]},
     {name:"장터 사람들", ground:"flat", els:[
-      ["sun",52,44,.8,1],["cloud",330,42,.85,1],["stall",128,140,1.05,1],["stall",300,140,.9,1],
-      ["person",216,196,.78,1],["person",66,204,.72,1],["person",348,204,.72,1],["lantern",216,86,.8,1],
-      ["umbrella",150,214,.75,0],["flower",262,228,.75,1],["bird",150,50,.75,1]]},
+      ["sun",52,44,.8,1],["cloud",330,42,.85,1],["stall",124,178,1.05,1],["stall",302,182,.92,1],
+      ["person",216,196,.78,1],["person",66,204,.72,1],["person",348,204,.72,1],["lantern",216,92,.8,1],
+      ["umbrella",152,206,.7,0],["flower",262,228,.75,1],["bird",150,50,.75,1]]},
     {name:"달밤 화투 그림", ground:"hill", els:[
       ["sun",56,46,.9,1],["cloud",250,42,.9,1],["pine",352,142,1,1],["tree",84,148,.9,1],
-      ["card",176,150,.95,1],["card",248,158,.8,0],["deer",306,208,.8,1],["lantern",128,96,.75,1],
+      ["card",172,178,.95,1],["card",244,188,.8,0],["deer",306,208,.8,1],["lantern",128,96,.75,1],
       ["butterfly",220,76,.75,1],["flower",52,222,.8,1],["flower",150,228,.75,1]]}
   ];
   function ground(kind){
-    if(kind==="river") return `<path d="M0 168 Q100 148 200 168 T400 168 V250 H0Z" fill="${LGRAY}"/><path d="M0 168 Q100 148 200 168 T400 168" fill="none" stroke="${INK}" stroke-width="3"/><path d="M24 206 q14 -9 28 0 t28 0 M230 228 q14 -9 28 0 t28 0 M140 188 q12 -8 24 0 t24 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-    if(kind==="sea") return `<path d="M0 158 Q66 142 133 158 T266 158 T400 158 V250 H0Z" fill="${LGRAY}"/><path d="M0 158 Q66 142 133 158 T266 158 T400 158" fill="none" stroke="${INK}" stroke-width="3"/><path d="M0 216 Q100 200 200 216 T400 216 V250 H0Z" fill="${PAPER}"/><path d="M0 216 Q100 200 200 216 T400 216" fill="none" stroke="${INK}" stroke-width="3"/><path d="M40 186 q13 -9 26 0 t26 0 M250 190 q13 -9 26 0 t26 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-    if(kind==="flat") return `<line x1="0" y1="232" x2="400" y2="232" stroke="${INK}" stroke-width="3"/><path d="M20 242 h36 M110 242 h36 M210 242 h36 M310 242 h36" stroke="${INK}" stroke-width="2.5"/>`;
-    return `<path d="M0 190 Q110 164 210 186 T400 182 V250 H0Z" fill="${LGRAY}"/><path d="M0 190 Q110 164 210 186 T400 182" fill="none" stroke="${INK}" stroke-width="3"/><path d="M30 224 q8 -10 16 0 M330 230 q8 -10 16 0 M180 234 q8 -10 16 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    // 하늘: 신문 삽화풍 가는 빗금
+    let sky="";
+    for(let y=14;y<120;y+=11) sky+=`<line x1="6" y1="${y}" x2="394" y2="${y-4}" stroke="${INK}" stroke-width="1" opacity=".10"/>`;
+    // 먼 산 능선 (화면 전체를 잇는 배경)
+    const ridge=`<path d="M0 128 L52 92 L104 122 L158 84 L214 120 L272 88 L330 122 L400 96 V250 H0Z" fill="${LGRAY}" opacity=".55"/><path d="M0 128 L52 92 L104 122 L158 84 L214 120 L272 88 L330 122 L400 96" fill="none" stroke="${INK}" stroke-width="2.5" opacity=".7"/>`;
+    // 지평선 작은 나무들
+    let horizonTrees="";
+    [26,86,146,238,306,368].forEach((x,i)=>{const h=16+(i%3)*5;horizonTrees+=`<path d="M${x} 168 L${x+8} ${168-h} L${x+16} 168Z" fill="${GRAY}" opacity=".8"/><line x1="${x+8}" y1="168" x2="${x+8}" y2="174" stroke="${INK}" stroke-width="2"/>`;});
+    // 풀 포기
+    let grass="";
+    [18,64,118,176,232,286,342,382].forEach((x,i)=>{const y=228+(i%3)*7;grass+=`<path d="M${x} ${y} q-3 -12 -8 -16 M${x+5} ${y} q0 -13 3 -18 M${x+10} ${y} q4 -11 9 -14" fill="none" stroke="${INK}" stroke-width="2"/>`;});
+    if(kind==="river") return sky+ridge+`<path d="M0 150 Q120 132 240 148 T400 146 V176 H0Z" fill="${LGRAY}"/><path d="M0 150 Q120 132 240 148 T400 146" fill="none" stroke="${INK}" stroke-width="3"/>${horizonTrees}<path d="M0 176 Q100 160 200 178 T400 174 V250 H0Z" fill="#efe3c2"/><path d="M0 176 Q100 160 200 178 T400 174" fill="none" stroke="${INK}" stroke-width="3"/><path d="M18 210 q16 -10 32 0 t32 0 M216 232 q16 -10 32 0 t32 0 M128 194 q13 -8 26 0 t26 0 M310 202 q13 -8 26 0 t26 0" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M30 244 q40 -8 84 0 M268 246 q44 -8 88 0" fill="none" stroke="${INK}" stroke-width="2" opacity=".6"/>`;
+    if(kind==="sea") return sky+ridge+`<path d="M0 152 Q66 138 133 152 T266 152 T400 152 V250 H0Z" fill="#efe3c2"/><path d="M0 152 Q66 138 133 152 T266 152 T400 152" fill="none" stroke="${INK}" stroke-width="3"/><path d="M28 188 L58 168 L92 188 L84 202 H36Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/><path d="M0 218 Q100 202 200 218 T400 218 V250 H0Z" fill="${PAPER}"/><path d="M0 218 Q100 202 200 218 T400 218" fill="none" stroke="${INK}" stroke-width="3"/><path d="M118 182 q14 -9 28 0 t28 0 M268 196 q14 -9 28 0 t28 0 M150 204 q12 -8 24 0 t24 0" fill="none" stroke="${INK}" stroke-width="2.5"/>${grass}`;
+    if(kind==="flat"){
+      let bunting=`<path d="M8 64 Q200 104 392 60" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+      for(let i=0;i<9;i++){const x=34+i*42,y=72+Math.sin(i/8*Math.PI)*16;bunting+=`<path d="M${x} ${y} L${x+20} ${y-3} L${x+10} ${y+18}Z" fill="${i%2?GRAY:PAPER}" stroke="${INK}" stroke-width="2"/>`;}
+      return sky+bunting+`<path d="M0 196 H400 V250 H0Z" fill="${LGRAY}"/><line x1="0" y1="196" x2="400" y2="196" stroke="${INK}" stroke-width="3"/><path d="M0 222 H400 M0 240 H400" stroke="${INK}" stroke-width="1.5" opacity=".45"/><path d="M60 196 L30 250 M200 196 L200 250 M340 196 L372 250" stroke="${INK}" stroke-width="1.5" opacity=".45"/>`;
+    }
+    return sky+ridge+`<path d="M0 164 Q120 142 230 160 T400 156 V250 H0Z" fill="${LGRAY}"/><path d="M0 164 Q120 142 230 160 T400 156" fill="none" stroke="${INK}" stroke-width="3"/>${horizonTrees}<path d="M0 202 Q110 182 220 200 T400 196 V250 H0Z" fill="#efe3c2"/><path d="M0 202 Q110 182 220 200 T400 196" fill="none" stroke="${INK}" stroke-width="3"/><path d="M176 250 Q188 224 196 204 Q204 224 224 250Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${grass}`;
   }
   let lastSceneIndex=-1;
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function sceneSVG(scene,diffs,side){
-    const els=scene.els.map((e,i)=>{
-      const [type,x,y,s]=e;
+    const FLOATING=["sun","cloud","bird","butterfly","lantern","mountain"];
+    const BASE={house:47,tree:48,pine:52,fence:22,flower:34,boat:42,duck:29,bridge:40,person:52,lighthouse:52,umbrella:44,crab:22,mushroom:30,rabbit:36,deer:50,stall:46,card:42};
+    const order=scene.els.map((e,i)=>i).sort((a,b)=>scene.els[a][2]-scene.els[b][2]);
+    const els=order.map(i=>{
+      const e=scene.els[i]; const [type,x,y,s]=e;
       const alt=side==="bottom"&&diffs.has(i);
       const r=Math.max(30,42*s);
-      return `<g class="scene-el" data-i="${i}" role="button" aria-label="${side==="top"?"위":"아래"} 그림"><circle class="hit" cx="${x}" cy="${y}" r="${r}"/>${E(type,x,y,s,alt)}<circle class="marker" cx="${x}" cy="${y}" r="${r-4}"/></g>`;
+      const shadow=FLOATING.includes(type)?"":`<ellipse cx="${x}" cy="${y+(BASE[type]||44)*s}" rx="${38*s}" ry="${7*s}" fill="${INK}" opacity=".14"/>`;
+      return `<g class="scene-el" data-i="${i}" role="button" aria-label="${side==="top"?"위":"아래"} 그림"><circle class="hit" cx="${x}" cy="${y}" r="${r}"/>${shadow}${E(type,x,y,s,alt)}<circle class="marker" cx="${x}" cy="${y}" r="${r-4}"/></g>`;
     }).join("");
     return `<svg class="scene-svg" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="250" fill="${PAPER}"/>${ground(scene.ground)}${els}</svg>`;
   }
