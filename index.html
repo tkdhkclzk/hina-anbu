@@ -235,7 +235,8 @@
     <p class="news-sub" id="findTodayLabel">들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸</p>
     <p class="diff-count" id="findCount">틀린 곳 <strong>3곳</strong></p>
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
-    <div class="diff-wrap">
+    <button id="findStartBtn" type="button" style="width:100%;background:#c62828;color:#fff;border:0;border-radius:16px;padding:20px;font-size:28px;font-weight:900;cursor:pointer">▶️ 틀린그림찾기 시작하기</button>
+    <div class="diff-wrap" id="diffWrap" style="display:none">
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
       <div class="diff-panel"><div class="diff-title">아래 그림 <span id="findCountSide" style="color:#c62828"></span></div><div class="scene-box" id="findSceneBottom"></div></div>
     </div>
@@ -749,7 +750,11 @@ try {
     document.querySelectorAll(`.diff-el[data-i="${target.key}"]`).forEach(el=>el.classList.add("hinted"));
     msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
   });
-  startGame(false);
+  document.getElementById("findStartBtn").addEventListener("click",function(){
+    this.style.display="none";
+    document.getElementById("diffWrap").style.display="grid";
+    startGame(false);
+  });
 })();
 const voiceBtn = document.getElementById("voiceBtn");
 voiceBtn.addEventListener("click", () => {
