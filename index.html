@@ -79,11 +79,14 @@
   .diff-wrap { display:grid; grid-template-columns:1fr; gap:16px; margin:16px auto 0; max-width:380px; padding:0 8px; }
   .diff-panel { text-align:center; }
   .diff-title { font-size:26px; font-weight:700; margin-bottom:10px; letter-spacing:6px; }
-  .find-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0; border:3px solid #111; background:#fdf8ea; }
-  .find-cell { min-height:52px; max-width:none; font-size:30px; background:transparent; border:1px solid #999; padding:4px; border-radius:0; filter:grayscale(1) contrast(1.25) brightness(1.06); }
-  .find-cell.found { background:#fdf8ea; outline:4px solid #c62828; outline-offset:-6px; border-radius:50%; }
-  .find-cell.wrong { background:repeating-linear-gradient(45deg,#e8dcc0 0 6px,#f5ead0 6px 12px); }
-  @media (max-width:480px){ .diff-wrap{gap:14px;padding:0 6px;max-width:340px;} .find-cell{min-height:48px;font-size:28px;} .diff-title{font-size:24px;} }
+  .scene-box { border:3px solid #111; background:#fdf8ea; line-height:0; }
+  .scene-svg { width:100%; height:auto; display:block; }
+  .scene-el { cursor:pointer; }
+  .scene-el .hit { fill:transparent; }
+  .scene-el .marker { fill:none; stroke:#c62828; stroke-width:4; opacity:0; pointer-events:none; }
+  .scene-el.found .marker { opacity:1; }
+  .scene-el.wrong { opacity:.35; }
+  @media (max-width:480px){ .diff-wrap{gap:14px;padding:0 6px;max-width:340px;} .diff-title{font-size:24px;} }
   #findMsg { margin-top:16px; font-size:30px; font-weight:700; }
   #findRefreshBtn { display:block; width:100%; max-width:380px; min-height:96px; margin:20px auto 0; font-size:32px; background:#f5ead0; color:#111; border:3px solid #111; border-radius:2px; box-shadow:0 0 0 3px #f5ead0, 0 0 0 5px #111; }
   #findAgainBtn { display:none; width:100%; max-width:none; min-height:96px; margin-top:20px; font-size:32px; background:#111; color:#f5ead0; border:3px double #f5ead0; border-radius:2px; }
@@ -138,8 +141,8 @@
     <p class="news-sub">― 오늘의 두뇌 운동 ―</p>
     <p class="text" id="findText"></p>
     <div class="diff-wrap">
-      <div class="diff-panel"><div class="diff-title">위 그림</div><div class="find-grid" id="findGridLeft"></div></div>
-      <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="find-grid" id="findGridRight"></div></div>
+      <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findGridLeft"></div></div>
+      <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="scene-box" id="findGridRight"></div></div>
     </div>
     <button id="findRefreshBtn" type="button">🔄 새로고침 · 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
@@ -372,63 +375,115 @@ async function loadWeather(){
 loadWeather();
 
 
-// 틀린그림찾기: 그림 2개를 세로로 위아래 보여주고 틀린 부분 5곳을 눌러 찾기. 매번 랜덤.
-const FIND_SCENES=[
- {name:"꽃밭", fill:["🌸","🌼","🌷","🌻","🦋","🌿"]},
- {name:"과일 바구니", fill:["🍎","🍐","🍊","🍇","🍓","🍌"]},
- {name:"바다", fill:["🐠","🐟","🦀","🐚","🐢","⭐"]},
- {name:"숲속", fill:["🌲","🌳","🍄","🌿","🦉","🌸"]},
- {name:"하늘", fill:["☁️","⭐","🌙","☀️","🌈","🐦"]},
- {name:"동물 친구", fill:["🐶","🐱","🐰","🐷","🐼","🦊"]},
- {name:"맛있는 간식", fill:["🍞","🍰","🍪","🍩","🍦","🍓"]},
- {name:"하트", fill:["💛","💙","💚","💜","❤️","🧡"]},
- {name:"시골 풍경", fill:["🏠","🌳","⛰️","🌾","☀️","🚜"]},
- {name:"강가 풍경", fill:["🌉","⛵","🦆","🌿","🌊","🏯"]},
- {name:"사람들 옷차림", fill:["👒","🧥","👗","👕","🧣","👟"]},
- {name:"모자와 가방", fill:["🎩","🧢","👜","🎒","👓","🌂"]},
- {name:"화투 그림", fill:["🎴","🌸","🌙","🍁","🦋","🦌"]},
- {name:"화투 동물", fill:["🐗","🦌","🐦","🦋","🌧️","🌕"]}
-];
+// 틀린그림찾기: 하나의 장면 그림 두 개(위/아래)를 비교해 다른 곳 5곳 찾기. 매번 랜덤.
 (function(){
-  const gridL=document.getElementById("findGridLeft"), gridR=document.getElementById("findGridRight");
+  const boxL=document.getElementById("findGridLeft"), boxR=document.getElementById("findGridRight");
   const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn"), refreshBtn=document.getElementById("findRefreshBtn");
+  const INK="#111", PAPER="#fdf8ea", GRAY="#b9ac8d", LGRAY="#e4d9bd";
+  function E(type,x,y,s,alt){
+    const tr=`transform="translate(${x} ${y}) scale(${s})"`;
+    const f=alt?INK:PAPER, f2=alt?GRAY:LGRAY;
+    switch(type){
+      case "sun": return alt
+        ? `<g ${tr}><path d="M14 -26 A30 30 0 1 0 14 26 A23 23 0 1 1 14 -26Z" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/></g>`
+        : `<g ${tr}><circle r="20" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${27*Math.cos(a*Math.PI/180)}" y1="${27*Math.sin(a*Math.PI/180)}" x2="${36*Math.cos(a*Math.PI/180)}" y2="${36*Math.sin(a*Math.PI/180)}" stroke="${INK}" stroke-width="3"/>`).join("")}<circle cx="-6" cy="-3" r="2.5" fill="${INK}"/><circle cx="7" cy="-3" r="2.5" fill="${INK}"/><path d="M-7 7 Q0 13 8 7" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+      case "cloud": return `<g ${tr}><ellipse cx="-18" cy="6" rx="22" ry="13" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="4" cy="-4" rx="24" ry="17" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="24" cy="7" rx="19" ry="12" fill="${f}" stroke="${INK}" stroke-width="3"/></g>`;
+      case "mountain": return `<g ${tr}><path d="M-55 35 L0 -42 L55 35Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?"":`<path d="M-14 -22 L0 -42 L15 -21 L6 -16 L0 -23 L-7 -15Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-30 35 L-8 2 M28 35 L10 0" stroke="${INK}" stroke-width="2"/></g>`;
+      case "house": return `<g ${tr}><rect x="-42" y="-8" width="84" height="55" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-52 -8 L0 -44 L52 -8Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><rect x="-11" y="14" width="22" height="33" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><rect x="-34" y="4" width="17" height="17" fill="${alt?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><rect x="18" y="4" width="17" height="17" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-34 12.5 H-17 M18 12.5 H35" stroke="${INK}" stroke-width="2"/>${alt?`<rect x="26" y="-52" width="12" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-60" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="43" cy="-70" r="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}</g>`;
+      case "tree": return `<g ${tr}><path d="M-5 48 L-2 8 M5 48 L3 8" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-22" r="30" fill="${f2}" stroke="${INK}" stroke-width="3"/><circle cx="-26" cy="-4" r="20" fill="${f2}" stroke="${INK}" stroke-width="3"/><circle cx="26" cy="-4" r="20" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-16" cy="-28" r="5" fill="${INK}"/><circle cx="12" cy="-38" r="5" fill="${INK}"/><circle cx="24" cy="-8" r="5" fill="${INK}"/><circle cx="-28" cy="-2" r="5" fill="${INK}"/><circle cx="0" cy="-14" r="5" fill="${INK}"/>`:""}</g>`;
+      case "pine": return `<g ${tr}><rect x="-4" y="28" width="8" height="24" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M0 -52 L24 -14 H-24Z M0 -34 L30 8 H-30Z M0 -14 L34 30 H-34Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="0" cy="-56" r="6" fill="${INK}"/><circle cx="-14" cy="2" r="4" fill="${INK}"/><circle cx="15" cy="16" r="4" fill="${INK}"/>`:""}</g>`;
+      case "flower": return `<g ${tr}><path d="M0 34 V2 M0 20 Q-14 14 -16 4 Q-4 4 0 14" fill="none" stroke="${INK}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${13*Math.cos(a*Math.PI/180)}" cy="${-12+13*Math.sin(a*Math.PI/180)}" rx="10" ry="8" fill="${f}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<circle cy="-12" r="7" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/></g>`;
+      case "fence": return `<g ${tr}>${[-42,-21,0,21,42].filter((v,i)=>!(alt&&i===2)).map(v=>`<path d="M${v-6} 22 V-14 L${v} -22 L${v+6} -14 V22Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<path d="M-52 -6 H52 M-52 10 H52" stroke="${INK}" stroke-width="3"/></g>`;
+      case "bird": return `<g ${tr} ${alt?'':''}><path d="M-20 6 Q-6 -14 12 -8 Q24 -18 30 -10 Q20 -4 18 4 Q6 16 -12 12 Q-24 10 -20 6Z" fill="${f}" stroke="${INK}" stroke-width="3"/><circle cx="14" cy="-7" r="2.5" fill="${alt?PAPER:INK}"/><path d="M-8 2 Q2 -8 12 0 Q0 8 -8 2Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/><path d="M-20 6 L-34 -2 M-18 11 L-32 12" stroke="${INK}" stroke-width="3"/></g>`;
+      case "boat": return `<g ${tr}><path d="M-42 22 H44 L32 42 H-30Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><line x1="0" y1="22" x2="0" y2="-44" stroke="${INK}" stroke-width="3"/><path d="M3 -42 L3 16 L36 16Z" fill="${alt?GRAY:PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-3 -34 L-3 16 L-30 16Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M0 -44 L20 -38 L0 -31Z" fill="${INK}"/>`:""}</g>`;
+      case "duck": return `<g ${tr}><ellipse cx="-4" cy="12" rx="30" ry="17" fill="${f}" stroke="${INK}" stroke-width="3"/><circle cx="24" cy="-8" r="14" fill="${f}" stroke="${INK}" stroke-width="3"/><path d="M36 -8 L52 -3 L36 3Z" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="27" cy="-11" r="2.5" fill="${alt?PAPER:INK}"/><path d="M-18 8 Q0 -4 16 8 Q0 20 -18 8Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${alt?`<path d="M12 -20 Q24 -34 38 -20Z" fill="${INK}"/>`:""}</g>`;
+      case "bridge": return `<g ${tr}><path d="M-62 28 Q0 -28 62 28" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-62 40 Q0 -12 62 40" fill="none" stroke="${INK}" stroke-width="3"/>${[-44,-22,0,22,44].map(v=>`<line x1="${v}" y1="${28-Math.abs(44-Math.abs(v))*.55}" x2="${v}" y2="40" stroke="${INK}" stroke-width="2.5"/>`).join("")}${alt?`<line x1="0" y1="-24" x2="0" y2="-48" stroke="${INK}" stroke-width="3"/><path d="M0 -48 L24 -42 L0 -35Z" fill="${INK}"/>`:""}</g>`;
+      case "person": return `<g ${tr}><circle cy="-34" r="14" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-18 -40 Q0 -58 18 -40 L24 -34 H-24Z" fill="${INK}"/>`:`<path d="M-15 -42 Q0 -54 15 -42" fill="none" stroke="${INK}" stroke-width="4"/>`}<path d="M-14 -18 H14 L20 34 H-20Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M-14 -8 L-30 14 M14 -8 L30 14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-10 34 V52 M10 34 V52" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<circle cx="0" cy="4" r="4" fill="${INK}"/><circle cx="0" cy="18" r="4" fill="${INK}"/>`:""}</g>`;
+      case "lighthouse": return `<g ${tr}><path d="M-18 52 L-11 -28 H11 L18 52Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-14 18 H14 L16 34 H-16Z M-12 -10 H12 L13 4 H-13Z" fill="${alt?INK:GRAY}"/><rect x="-12" y="-44" width="24" height="16" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-16 -44 L0 -58 L16 -44Z" fill="${INK}"/></g>`;
+      case "umbrella": return `<g ${tr}><path d="M-44 0 A44 44 0 0 1 44 0 Q33 -10 22 0 Q11 -10 0 0 Q-11 -10 -22 0 Q-33 -10 -44 0Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M0 -42 V34 Q0 46 -12 44" fill="none" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-20" cy="-22" r="5" fill="${INK}"/><circle cx="16" cy="-28" r="5" fill="${INK}"/><circle cx="26" cy="-10" r="4" fill="${INK}"/>`:""}</g>`;
+      case "crab": return `<g ${tr}><ellipse rx="24" ry="16" fill="${f2}" stroke="${INK}" stroke-width="3"/><circle cx="-9" cy="-16" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><circle cx="9" cy="-16" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${alt?"":`<circle cx="-34" cy="-12" r="11" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-12" r="11" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>`}<path d="M-22 10 L-38 22 M22 10 L38 22 M-24 2 H-42 M24 2 H42" stroke="${INK}" stroke-width="3"/></g>`;
+      case "mushroom": return `<g ${tr}><path d="M-30 2 A30 24 0 0 1 30 2Z" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M-11 2 H11 L14 30 H-14Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-14" cy="-10" r="5" fill="${INK}"/><circle cx="8" cy="-16" r="6" fill="${INK}"/><circle cx="18" cy="-4" r="4" fill="${INK}"/>`:`<circle cx="-12" cy="-9" r="4" fill="${PAPER}"/><circle cx="10" cy="-13" r="5" fill="${PAPER}"/>`}</g>`;
+      case "rabbit": return `<g ${tr}><ellipse cx="-4" cy="18" rx="26" ry="18" fill="${f}" stroke="${INK}" stroke-width="3"/><circle cx="20" cy="2" r="15" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="13" cy="-26" rx="6" ry="20" fill="${f}" stroke="${INK}" stroke-width="3"/>${alt?"":`<ellipse cx="27" cy="-26" rx="6" ry="20" fill="${f}" stroke="${INK}" stroke-width="3"/>`}<circle cx="24" cy="0" r="2.5" fill="${alt?PAPER:INK}"/><circle cx="-28" cy="12" r="8" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/></g>`;
+      case "lantern": return `<g ${tr}><line x1="0" y1="-46" x2="0" y2="-30" stroke="${INK}" stroke-width="3"/><ellipse cy="0" rx="24" ry="31" fill="${alt?GRAY:PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-12 -27 Q-20 0 -12 27 M12 -27 Q20 0 12 27 M0 -31 V31" fill="none" stroke="${INK}" stroke-width="2"/><rect x="-10" y="31" width="20" height="7" fill="${INK}"/>${alt?`<circle r="7" fill="${INK}"/>`:""}</g>`;
+      case "butterfly": return `<g ${tr}><ellipse cx="-20" cy="-12" rx="19" ry="13" fill="${f2}" stroke="${INK}" stroke-width="3" transform="rotate(-28 -20 -12)"/><ellipse cx="20" cy="-12" rx="19" ry="13" fill="${f2}" stroke="${INK}" stroke-width="3" transform="rotate(28 20 -12)"/><ellipse cx="-16" cy="13" rx="15" ry="11" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="16" cy="13" rx="15" ry="11" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cy="2" rx="5" ry="22" fill="${INK}"/>${alt?`<circle cx="-20" cy="-12" r="5" fill="${INK}"/><circle cx="20" cy="-12" r="5" fill="${INK}"/>`:""}</g>`;
+      case "deer": return `<g ${tr}><ellipse cx="-4" cy="8" rx="34" ry="20" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M24 -2 L38 -26" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><ellipse cx="44" cy="-30" rx="15" ry="11" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M38 -40 L30 -58 M30 -50 L20 -54 M46 -41 L48 -60 M48 -51 L58 -56" stroke="${INK}" stroke-width="3" fill="none"/><path d="M-24 24 V50 M18 24 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<circle cx="-16" cy="2" r="4" fill="${PAPER}"/><circle cx="4" cy="12" r="4" fill="${PAPER}"/><circle cx="-2" cy="-6" r="3.5" fill="${PAPER}"/>`:""}</g>`;
+      case "stall": return `<g ${tr}><rect x="-46" y="-2" width="92" height="48" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-56 -2 L-44 -34 H44 L56 -2Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-36 -32 L-28 -4 M-12 -33 L-9 -4 M12 -33 L9 -4 M36 -32 L28 -4" stroke="${INK}" stroke-width="3"/>`:""}<circle cx="-26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="22" r="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><circle cx="26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/></g>`;
+      case "card": return `<g ${tr}><rect x="-26" y="-42" width="52" height="84" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cy="-14" r="16" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-26 26 Q0 8 26 26 V42 H-26Z" fill="${GRAY}"/>`:`<path d="M0 30 V-2 M0 14 Q-16 8 -18 -4 Q-4 -4 0 8" fill="none" stroke="${INK}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${12*Math.cos(a*Math.PI/180)}" cy="${-16+12*Math.sin(a*Math.PI/180)}" rx="9" ry="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<circle cy="-16" r="6" fill="${INK}"/>`}</g>`;
+      default: return "";
+    }
+  }
+  // 장면: 배경(ground) + 자연스럽게 배치된 요소들. mut=true 인 요소가 틀린 부분 후보.
+  const SCENES=[
+    {name:"시골집 풍경", ground:"hill", els:[
+      ["sun",52,46,.85,1],["cloud",300,42,.9,1],["mountain",330,112,1.05,1],["mountain",92,118,.8,0],
+      ["house",190,128,1.05,1],["tree",292,140,.95,1],["tree",66,150,.75,0],["fence",150,202,.95,1],
+      ["flower",52,214,.8,1],["flower",330,216,.85,1],["flower",262,222,.7,0],["bird",150,48,.8,1],["person",238,196,.72,1]]},
+    {name:"강가 풍경", ground:"river", els:[
+      ["sun",52,44,.85,1],["cloud",210,40,.9,1],["mountain",352,104,.9,1],["bridge",200,128,1.15,1],
+      ["tree",52,142,.85,1],["boat",112,196,.9,1],["duck",292,202,.85,1],["flower",356,220,.8,1],
+      ["flower",36,224,.75,0],["bird",300,52,.8,1],["person",338,158,.68,1]]},
+    {name:"바닷가 풍경", ground:"sea", els:[
+      ["sun",348,44,.85,1],["cloud",120,42,.95,1],["lighthouse",58,128,.95,1],["boat",238,150,.95,1],
+      ["bird",190,56,.8,1],["umbrella",150,202,.9,1],["person",212,204,.72,1],["crab",318,222,.85,1],
+      ["flower",66,226,.75,1],["cloud",268,84,.7,0]]},
+    {name:"숲속 풍경", ground:"hill", els:[
+      ["sun",56,44,.8,1],["cloud",318,42,.85,1],["pine",58,140,1,1],["pine",344,142,1.05,1],["tree",200,128,1.05,1],
+      ["mushroom",112,212,.9,1],["mushroom",292,218,.75,0],["rabbit",196,210,.9,1],["flower",262,226,.8,1],
+      ["flower",140,228,.7,0],["bird",150,58,.8,1],["butterfly",268,96,.75,1]]},
+    {name:"장터 사람들", ground:"flat", els:[
+      ["sun",52,44,.8,1],["cloud",330,42,.85,1],["stall",128,140,1.05,1],["stall",300,140,.9,1],
+      ["person",216,196,.78,1],["person",66,204,.72,1],["person",348,204,.72,1],["lantern",216,86,.8,1],
+      ["umbrella",150,214,.75,0],["flower",262,228,.75,1],["bird",150,50,.75,1]]},
+    {name:"달밤 화투 그림", ground:"hill", els:[
+      ["sun",56,46,.9,1],["cloud",250,42,.9,1],["pine",352,142,1,1],["tree",84,148,.9,1],
+      ["card",176,150,.95,1],["card",248,158,.8,0],["deer",306,208,.8,1],["lantern",128,96,.75,1],
+      ["butterfly",220,76,.75,1],["flower",52,222,.8,1],["flower",150,228,.75,1]]}
+  ];
+  function ground(kind){
+    if(kind==="river") return `<path d="M0 168 Q100 148 200 168 T400 168 V250 H0Z" fill="${LGRAY}"/><path d="M0 168 Q100 148 200 168 T400 168" fill="none" stroke="${INK}" stroke-width="3"/><path d="M24 206 q14 -9 28 0 t28 0 M230 228 q14 -9 28 0 t28 0 M140 188 q12 -8 24 0 t24 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    if(kind==="sea") return `<path d="M0 158 Q66 142 133 158 T266 158 T400 158 V250 H0Z" fill="${LGRAY}"/><path d="M0 158 Q66 142 133 158 T266 158 T400 158" fill="none" stroke="${INK}" stroke-width="3"/><path d="M0 216 Q100 200 200 216 T400 216 V250 H0Z" fill="${PAPER}"/><path d="M0 216 Q100 200 200 216 T400 216" fill="none" stroke="${INK}" stroke-width="3"/><path d="M40 186 q13 -9 26 0 t26 0 M250 190 q13 -9 26 0 t26 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    if(kind==="flat") return `<line x1="0" y1="232" x2="400" y2="232" stroke="${INK}" stroke-width="3"/><path d="M20 242 h36 M110 242 h36 M210 242 h36 M310 242 h36" stroke="${INK}" stroke-width="2.5"/>`;
+    return `<path d="M0 190 Q110 164 210 186 T400 182 V250 H0Z" fill="${LGRAY}"/><path d="M0 190 Q110 164 210 186 T400 182" fill="none" stroke="${INK}" stroke-width="3"/><path d="M30 224 q8 -10 16 0 M330 230 q8 -10 16 0 M180 234 q8 -10 16 0" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  }
   let lastSceneIndex=-1;
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function sceneSVG(scene,diffs,side){
+    const els=scene.els.map((e,i)=>{
+      const [type,x,y,s]=e;
+      const alt=side==="bottom"&&diffs.has(i);
+      const r=Math.max(30,42*s);
+      return `<g class="scene-el" data-i="${i}" role="button" aria-label="${side==="top"?"위":"아래"} 그림"><circle class="hit" cx="${x}" cy="${y}" r="${r}"/>${E(type,x,y,s,alt)}<circle class="marker" cx="${x}" cy="${y}" r="${r-4}"/></g>`;
+    }).join("");
+    return `<svg class="scene-svg" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="250" fill="${PAPER}"/>${ground(scene.ground)}${els}</svg>`;
+  }
   function startGame(){
-    let idx; do{idx=Math.floor(Math.random()*FIND_SCENES.length);}while(FIND_SCENES.length>1&&idx===lastSceneIndex);
-    lastSceneIndex=idx; const scene=FIND_SCENES[idx];
+    let idx; do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);
+    lastSceneIndex=idx; const scene=SCENES[idx];
     document.getElementById("findText").textContent=`${scene.name} 그림 두 개를 위아래로 비교해 보세요. 서로 다른 곳 5곳을 눌러 보세요. 위 그림이든 아래 그림이든 눌러도 돼요.`;
     msg.textContent=""; againBtn.classList.remove("show");
-    gridL.innerHTML=""; gridR.innerHTML="";
-    const left=Array.from({length:25},()=>scene.fill[Math.floor(Math.random()*scene.fill.length)]);
-    const right=left.slice();
-    const diffPos=shuffle([...Array(25).keys()]).slice(0,5);
-    diffPos.forEach(pos=>{
-      let e; do{e=scene.fill[Math.floor(Math.random()*scene.fill.length)];}while(e===left[pos]);
-      right[pos]=e;
-    });
+    const candidates=scene.els.map((e,i)=>e[4]?i:-1).filter(i=>i>=0);
+    const diffs=new Set(shuffle(candidates).slice(0,5));
+    boxL.innerHTML=sceneSVG(scene,diffs,"top");
+    boxR.innerHTML=sceneSVG(scene,diffs,"bottom");
     let found=0; const foundSet=new Set();
-    const leftBtns=[], rightBtns=[];
-    function makeCell(emoji,pos,side){
-      const b=document.createElement("button");
-      b.type="button"; b.className="find-cell"; b.textContent=emoji;
-      b.setAttribute("aria-label",(side==="top"?"위":"아래")+" 그림");
-      b.addEventListener("click",()=>{
-        if(foundSet.has(pos)) return;
-        if(diffPos.includes(pos)){
-          foundSet.add(pos); found++;
-          leftBtns[pos].classList.add("found"); rightBtns[pos].classList.add("found");
-          if(found>=5){msg.textContent="🎉 다 찾으셨어요! 새 그림으로 한 번 더 해 보세요.";againBtn.classList.add("show");}
-          else msg.textContent=`잘 찾으셨어요! ${found}곳 찾았어요. ${5-found}곳 남았어요.`;
-        }else{
-          b.classList.add("wrong"); msg.textContent="아쉬워요. 두 그림을 천천히 비교해 보세요.";
-          setTimeout(()=>b.classList.remove("wrong"),900);
-        }
+    [boxL,boxR].forEach(box=>{
+      box.querySelectorAll(".scene-el").forEach(g=>{
+        g.addEventListener("click",()=>{
+          const i=+g.dataset.i;
+          if(foundSet.has(i)) return;
+          if(diffs.has(i)){
+            foundSet.add(i); found++;
+            boxL.querySelector(`[data-i="${i}"]`).classList.add("found");
+            boxR.querySelector(`[data-i="${i}"]`).classList.add("found");
+            if(found>=5){msg.textContent="🎉 다 찾으셨어요! 새 그림으로 한 번 더 해 보세요.";againBtn.classList.add("show");}
+            else msg.textContent=`잘 찾으셨어요! ${found}곳 찾았어요. ${5-found}곳 남았어요.`;
+          }else{
+            g.classList.add("wrong"); msg.textContent="아쉬워요. 두 그림을 천천히 비교해 보세요.";
+            setTimeout(()=>g.classList.remove("wrong"),900);
+          }
+        });
       });
-      return b;
-    }
-    left.forEach((e,i)=>{const b=makeCell(e,i,"top");leftBtns.push(b);gridL.appendChild(b);});
-    right.forEach((e,i)=>{const b=makeCell(e,i,"bottom");rightBtns.push(b);gridR.appendChild(b);});
+    });
   }
   refreshBtn.addEventListener("click",startGame);
   againBtn.addEventListener("click",startGame);
