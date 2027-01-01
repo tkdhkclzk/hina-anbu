@@ -145,7 +145,7 @@
 
 <div class="actions">
   <button id="voiceBtn" type="button">🔊 읽어주기</button>
-  <button id="shareBtn" type="button">💌 가족에게 보내기</button>
+  <button id="shareBtn" type="button">💌 가족에게<br>보내기</button>
 </div>
 
 <script>
@@ -448,7 +448,7 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
   const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 ${proverb[0]}\n${proverb[1]}`;
   try {
     if (navigator.share) { await navigator.share({title: "히나안부 오늘 한마디", text}); }
-    else { await navigator.clipboard.writeText(text); ev.target.textContent = "💌 복사했어요!"; setTimeout(() => ev.target.textContent = "💌 가족에게 보내기", 2500); }
+    else { await navigator.clipboard.writeText(text); ev.target.textContent = "💌 복사했어요!"; setTimeout(() => ev.target.innerHTML = "💌 가족에게<br>보내기", 2500); }
   } catch (e) {}
 });
 </script>
