@@ -200,6 +200,13 @@
     #findAgainBtn{font-size:26px}
     .diff-title{letter-spacing:3px}
   }
+  /* PC 넓은 화면: 틀린그림 두 장을 좌우로 나란히 (모바일은 세로 그대로) */
+  .diff-title .title-pc{display:none}
+  @media(min-width:900px){
+    .diff-wrap{grid-template-columns:1fr 1fr;gap:16px;max-width:960px;margin-left:auto;margin-right:auto;align-items:start}
+    .diff-title .title-mobile{display:none}
+    .diff-title .title-pc{display:inline}
+  }
 </style>
 </head>
 <body>
@@ -244,8 +251,8 @@
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
     <button id="findStartBtn" type="button" style="width:100%;background:#c62828;color:#fff;border:0;border-radius:16px;padding:20px;font-size:28px;font-weight:900;cursor:pointer">▶️ 틀린그림찾기 시작하기</button>
     <div class="diff-wrap" id="diffWrap" style="display:none">
-      <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
-      <div class="diff-panel"><div class="diff-title">아래 그림 <span id="findCountSide" style="color:#c62828"></span> <button id="findNewTitleBtn" type="button" style="display:none;background:#2e7d32;color:#fff;border:0;border-radius:12px;padding:8px 14px;font-size:22px;font-weight:900;cursor:pointer;vertical-align:middle">🔄 새 그림</button></div><div class="scene-box" id="findSceneBottom"></div></div>
+      <div class="diff-panel"><div class="diff-title"><span class="title-mobile">위 그림</span><span class="title-pc">왼쪽 그림</span></div><div class="scene-box" id="findSceneTop"></div></div>
+      <div class="diff-panel"><div class="diff-title"><span class="title-mobile">아래 그림</span><span class="title-pc">오른쪽 그림</span> <span id="findCountSide" style="color:#c62828"></span> <button id="findNewTitleBtn" type="button" style="display:none;background:#2e7d32;color:#fff;border:0;border-radius:12px;padding:8px 14px;font-size:22px;font-weight:900;cursor:pointer;vertical-align:middle">🔄 새 그림</button></div><div class="scene-box" id="findSceneBottom"></div></div>
     </div>
     <div class="find-diff" role="group" aria-label="쉽게, 어렵게, 새 그림 고르기">
       <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
