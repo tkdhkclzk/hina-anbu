@@ -54,6 +54,12 @@
   }
   #voiceBtn { background: #8a4b00; color: #ffffff; border: 3px solid #8a4b00; }
   #shareBtn { background: #ffffff; color: #8a4b00; border: 3px solid #8a4b00; }
+  /* 모바일: 가족에게 / 보내기 두 줄, PC 넓은 화면: 한 줄 */
+  #shareBtn .share-line { display: block; }
+  @media (min-width: 481px) {
+    #shareBtn { max-width: 400px; white-space: nowrap; }
+    #shareBtn .share-line { display: inline; }
+  }
   button:focus-visible { outline: 5px solid #1a73e8; outline-offset: 3px; }
   /* 옛날 신문 숨은그림찾기 느낌 */
   section.news {
@@ -145,7 +151,7 @@
 
 <div class="actions">
   <button id="voiceBtn" type="button">🔊 읽어주기</button>
-  <button id="shareBtn" type="button">💌 가족에게<br>보내기</button>
+  <button id="shareBtn" type="button"><span class="share-line">💌 가족에게</span> <span class="share-line">보내기</span></button>
 </div>
 
 <script>
@@ -448,7 +454,7 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
   const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 ${proverb[0]}\n${proverb[1]}`;
   try {
     if (navigator.share) { await navigator.share({title: "히나안부 오늘 한마디", text}); }
-    else { await navigator.clipboard.writeText(text); ev.target.textContent = "💌 복사했어요!"; setTimeout(() => ev.target.innerHTML = "💌 가족에게<br>보내기", 2500); }
+    else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span> <span class="share-line">보내기</span>', 2500); }
   } catch (e) {}
 });
 </script>
