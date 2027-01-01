@@ -132,6 +132,46 @@
   .diff-el .marker { fill:none; stroke:#c62828; stroke-width:4.5; opacity:0; pointer-events:none;
     stroke-dasharray:7 3; transform-origin:center; }
   .diff-el.found .marker { opacity:1; }
+
+  /* 모바일 전체 점검: 큰 글씨는 유지하되 넘침·잘림만 막는다 */
+  html,body{overflow-x:clip;max-width:100%}
+  main{width:100%;min-width:0}
+  section{min-width:0}
+  h1,.date,.streak,.label,.big,.text,.weather-guide,footer,#findMsg,#findText{
+    overflow-wrap:anywhere;
+  }
+  .weather-days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .weather-day{min-width:0}
+  .weather-cond,.weather-temp{overflow-wrap:anywhere}
+  .actions button,.find-diff button{min-width:0;overflow-wrap:anywhere}
+  .diff-count{max-width:100%}
+  .scene-box,.diff-panel,.diff-wrap{min-width:0;max-width:100%}
+  #findMsg{text-align:center}
+  #findRefreshBtn,#findAgainBtn{padding:12px 10px;overflow-wrap:anywhere;white-space:normal}
+  @media(max-width:480px){
+    body{padding:16px 12px 190px}
+    section{padding:24px 18px}
+    h1{font-size:clamp(30px,9.2vw,38px)}
+    .brand{font-size:25px}
+    .date{font-size:26px}
+    .big{font-size:clamp(28px,8.6vw,34px)}
+    /* 그림은 꽉 차게 두되 테두리 그림자까지 화면 안에 들어오게 */
+    section.news{width:calc(100vw - 12px);padding-left:2px;padding-right:2px;
+      box-shadow:0 0 0 3px #f5ead0,0 0 0 5px #222}
+    section.news .label{font-size:28px;letter-spacing:2px}
+    .diff-count{font-size:32px}
+    .diff-count strong{font-size:42px}
+    #findRefreshBtn,#findAgainBtn{font-size:28px}
+    .actions{padding:12px 10px calc(12px + env(safe-area-inset-bottom));gap:10px}
+  }
+  @media(max-width:360px){
+    .text{font-size:26px}
+    .label{font-size:24px}
+    button{font-size:24px;padding:12px 4px}
+    .find-diff button{font-size:24px}
+    #findRefreshBtn,#findAgainBtn{font-size:26px}
+    .diff-title{letter-spacing:3px}
+  }
 </style>
 </head>
 <body>
@@ -177,13 +217,13 @@
     <div class="label">틀린 그림 찾기</div>
     <p class="diff-count" id="findCount">틀린 곳 <strong>5곳</strong></p>
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
-    <div class="find-diff" role="group" aria-label="난이도 고르기">
-      <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
-      <button id="findHardBtn" type="button">🔥 어렵게</button>
-    </div>
     <div class="diff-wrap">
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
       <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="scene-box" id="findSceneBottom"></div></div>
+    </div>
+    <div class="find-diff" role="group" aria-label="난이도 고르기">
+      <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
+      <button id="findHardBtn" type="button">🔥 어렵게</button>
     </div>
     <button id="findRefreshBtn" type="button">🔄 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
