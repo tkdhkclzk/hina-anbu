@@ -237,7 +237,7 @@
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
     <div class="diff-wrap">
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
-      <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="scene-box" id="findSceneBottom"></div></div>
+      <div class="diff-panel"><div class="diff-title">아래 그림 <span id="findCountSide" style="color:#c62828"></span></div><div class="scene-box" id="findSceneBottom"></div></div>
     </div>
     <div class="find-diff" role="group" aria-label="쉽게, 어렵게, 새 그림 고르기">
       <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
@@ -662,7 +662,7 @@ try {
     else{do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);}
     lastSceneIndex=idx; const scene=SCENES[idx];
     const total=hardMode?7:3;
-    document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;
+    document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;var side=document.getElementById("findCountSide");if(side)side.textContent=`· 틀린 곳 ${total}곳`;
     document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 천천히 살펴보세요.":"위·아래 그림에서 다른 곳을 눌러 보세요.";
     msg.textContent=""; againBtn.classList.remove("show");
     // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
@@ -716,7 +716,7 @@ try {
           foundSet.add(best); found++;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
-          document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;
+          document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;var side2=document.getElementById("findCountSide");if(side2)side2.textContent=found>=total?"· 다 찾았어요! 🎉":`· 틀린 곳 ${total}곳 중 ${found}곳 찾음`;
           if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
           return;
