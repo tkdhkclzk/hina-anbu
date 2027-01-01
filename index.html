@@ -65,6 +65,7 @@
   .find-cell.wrong { background:repeating-linear-gradient(45deg,#e8dcc0 0 6px,#f5ead0 6px 12px); }
   @media (max-width:480px){ .diff-wrap{gap:14px;padding:0 6px;max-width:340px;} .find-cell{min-height:48px;font-size:28px;} .diff-title{font-size:24px;} }
   #findMsg { margin-top:16px; font-size:30px; font-weight:700; }
+  #findRefreshBtn { display:block; width:100%; max-width:380px; min-height:96px; margin:20px auto 0; font-size:32px; background:#f5ead0; color:#111; border:3px solid #111; border-radius:2px; box-shadow:0 0 0 3px #f5ead0, 0 0 0 5px #111; }
   #findAgainBtn { display:none; width:100%; max-width:none; min-height:96px; margin-top:20px; font-size:32px; background:#111; color:#f5ead0; border:3px double #f5ead0; border-radius:2px; }
   #findAgainBtn.show { display:block; }
   @media (max-width: 480px) {
@@ -107,6 +108,7 @@
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="find-grid" id="findGridLeft"></div></div>
       <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="find-grid" id="findGridRight"></div></div>
     </div>
+    <button id="findRefreshBtn" type="button">🔄 새로고침 · 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
   </section>
@@ -335,7 +337,7 @@ const FIND_SCENES=[
 ];
 (function(){
   const gridL=document.getElementById("findGridLeft"), gridR=document.getElementById("findGridRight");
-  const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn");
+  const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn"), refreshBtn=document.getElementById("findRefreshBtn");
   let lastSceneIndex=-1;
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function startGame(){
@@ -374,6 +376,7 @@ const FIND_SCENES=[
     left.forEach((e,i)=>{const b=makeCell(e,i,"top");leftBtns.push(b);gridL.appendChild(b);});
     right.forEach((e,i)=>{const b=makeCell(e,i,"bottom");rightBtns.push(b);gridR.appendChild(b);});
   }
+  refreshBtn.addEventListener("click",startGame);
   againBtn.addEventListener("click",startGame);
   startGame();
 })();
