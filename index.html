@@ -232,7 +232,7 @@
 
   <section class="news" aria-label="오늘의 틀린그림찾기">
     <div class="label">틀린 그림 찾기</div>
-    <p class="news-sub" id="findTodayLabel">오늘의 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸</p>
+    <p class="news-sub" id="findTodayLabel">들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸</p>
     <p class="diff-count" id="findCount">틀린 곳 <strong>3곳</strong></p>
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
     <div class="diff-wrap">
@@ -656,7 +656,7 @@ try {
   let currentDiff=null,currentFound=null,hintsLeft=3;
   function startGame(todayFixed){
     const rng=todayFixed?seeded(dayIndex*2654435761):null;
-    document.getElementById("findTodayLabel").textContent=todayFixed?"오늘의 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
+    document.getElementById("findTodayLabel").textContent=todayFixed?"들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
     let idx;
     if(todayFixed){idx=Math.floor(rng()*SCENES.length);}
     else{do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);}
@@ -734,7 +734,7 @@ try {
     hardMode=hard;
     easyBtn.classList.toggle("on",!hard);
     hardBtn.classList.toggle("on",hard);
-    startGame(true);
+    startGame(false);
   }
   easyBtn.addEventListener("click",()=>setMode(false));
   hardBtn.addEventListener("click",()=>setMode(true));
@@ -749,7 +749,7 @@ try {
     document.querySelectorAll(`.diff-el[data-i="${target.key}"]`).forEach(el=>el.classList.add("hinted"));
     msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
   });
-  startGame(true);
+  startGame(false);
 })();
 const voiceBtn = document.getElementById("voiceBtn");
 voiceBtn.addEventListener("click", () => {
