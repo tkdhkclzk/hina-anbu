@@ -102,7 +102,7 @@
     border-radius:255px 18px 225px 18px/18px 225px 18px 255px; overflow:hidden;
     box-shadow:2px 3px 0 rgba(43,33,24,.18); }
   /* 사람이 손으로 그린 그림체: 색연필 색감 + 둥근 선 끝 (선 흔들림은 SVG 필터) */
-  .scene-svg { width:100%; height:auto; display:block; filter:saturate(.92) contrast(1.03); }
+  .scene-svg { width:100%; height:auto; display:block; cursor:pointer; filter:saturate(.92) contrast(1.03); }
   .scene-svg * { stroke-linecap:round; stroke-linejoin:round; }
   .scene-el { cursor:pointer; }
   .scene-el .hit { fill:transparent; }
@@ -127,7 +127,7 @@
   .find-list li { font-size:28px; font-weight:700; padding:6px 16px; border:2px solid #111; border-radius:999px; background:#fdf8ea; }
   .find-list li.done { color:#c62828; border-color:#c62828; text-decoration:line-through; opacity:.75; }
   @media (max-width:480px){ .find-list li{font-size:25px;padding:5px 13px;} .find-diff button{font-size:25px;min-height:64px;} }
-  .diff-el { cursor:pointer; }
+  .diff-el { pointer-events:none; }
   .diff-el .hit { fill:transparent; }
   .diff-el .marker { fill:none; stroke:#c62828; stroke-width:4.5; opacity:0; pointer-events:none;
     stroke-dasharray:7 3; transform-origin:center; }
@@ -424,25 +424,27 @@ loadWeather();
   const INK="#111", PAPER="#fdf8ea", GRAY="#b9ac8d", LGRAY="#e4d9bd";
   function E(type,x,y,s,alt){
     const tr=`transform="translate(${x} ${y}) scale(${s})"`;
-    const f=alt?INK:PAPER, f2=alt?GRAY:LGRAY;
-    const LEAF=alt?"#7d9153":"#93a866", PINE=alt?"#5f7a4a":"#718c56", ROOF="#b07a4a", SKIN="#f3d9b8";
+    const A=part=>!!alt&&(alt===true||alt.has(part)||alt.has("main"));
+    const anyAlt=!!alt&&(alt===true||alt.size>0);
+    const f=anyAlt?INK:PAPER, f2=anyAlt?GRAY:LGRAY;
+    const LEAF=anyAlt?"#7d9153":"#93a866", PINE=anyAlt?"#5f7a4a":"#718c56", ROOF="#b07a4a", SKIN="#f3d9b8";
     switch(type){
       case "sun": return alt
         ? `<g ${tr}><path d="M14 -26 A30 30 0 1 0 14 26 A23 23 0 1 1 14 -26Z" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/></g>`
         : `<g ${tr}><circle r="20" fill="#f2c14e" stroke="${INK}" stroke-width="3"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${27*Math.cos(a*Math.PI/180)}" y1="${27*Math.sin(a*Math.PI/180)}" x2="${36*Math.cos(a*Math.PI/180)}" y2="${36*Math.sin(a*Math.PI/180)}" stroke="${INK}" stroke-width="3"/>`).join("")}<circle r="11" fill="#f7d774" stroke="${INK}" stroke-width="2"/></g>`;
       case "cloud": return `<g ${tr}><ellipse cx="-18" cy="6" rx="22" ry="13" fill="#fffdf4" stroke="${INK}" stroke-width="3"/><ellipse cx="4" cy="-4" rx="24" ry="17" fill="${f}" stroke="${INK}" stroke-width="3"/><ellipse cx="24" cy="7" rx="19" ry="12" fill="${f}" stroke="${INK}" stroke-width="3"/></g>`;
       case "mountain": return `<g ${tr}><path d="M-55 35 L0 -42 L55 35Z" fill="#a9b39b" stroke="${INK}" stroke-width="3"/>${alt?"":`<path d="M-14 -22 L0 -42 L15 -21 L6 -16 L0 -23 L-7 -15Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-30 35 L-8 2 M28 35 L10 0" stroke="${INK}" stroke-width="2"/></g>`;
-      case "house": return `<g ${tr}><rect x="-42" y="-8" width="84" height="55" fill="#f7ead0" stroke="${INK}" stroke-width="3"/><path d="M-52 -8 L0 -44 L52 -8Z" fill="${ROOF}" stroke="${INK}" stroke-width="3"/><rect x="-11" y="14" width="22" height="33" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><rect x="-34" y="4" width="17" height="17" fill="${alt?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><rect x="18" y="4" width="17" height="17" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-34 12.5 H-17 M18 12.5 H35" stroke="${INK}" stroke-width="2"/>${alt?`<rect x="26" y="-52" width="12" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-60" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="43" cy="-70" r="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}</g>`;
+      case "house": return `<g ${tr}><rect x="-42" y="-8" width="84" height="55" fill="#f7ead0" stroke="${INK}" stroke-width="3"/><path d="M-52 -8 L0 -44 L52 -8Z" fill="${ROOF}" stroke="${INK}" stroke-width="3"/><rect x="-11" y="14" width="22" height="33" fill="${A('door')?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><rect x="-34" y="4" width="17" height="17" fill="${A('door')?INK:PAPER}" stroke="${INK}" stroke-width="2.5"/><rect x="18" y="4" width="17" height="17" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-34 12.5 H-17 M18 12.5 H35" stroke="${INK}" stroke-width="2"/>${A('chimney')?`<rect x="26" y="-52" width="12" height="22" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-60" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="43" cy="-70" r="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}</g>`;
       case "tree": return `<g ${tr}><path d="M-5 48 L-2 8 M5 48 L3 8" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-22" r="30" fill="${LEAF}" stroke="${INK}" stroke-width="3"/><circle cx="-26" cy="-4" r="20" fill="${LEAF}" stroke="${INK}" stroke-width="3"/><circle cx="26" cy="-4" r="20" fill="${LEAF}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-16" cy="-28" r="5" fill="${INK}"/><circle cx="12" cy="-38" r="5" fill="${INK}"/><circle cx="24" cy="-8" r="5" fill="${INK}"/><circle cx="-28" cy="-2" r="5" fill="${INK}"/><circle cx="0" cy="-14" r="5" fill="${INK}"/>`:""}</g>`;
       case "pine": return `<g ${tr}><rect x="-4" y="28" width="8" height="24" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M0 -52 L24 -14 H-24Z M0 -34 L30 8 H-30Z M0 -14 L34 30 H-34Z" fill="${PINE}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="0" cy="-56" r="6" fill="${INK}"/><circle cx="-14" cy="2" r="4" fill="${INK}"/><circle cx="15" cy="16" r="4" fill="${INK}"/>`:""}</g>`;
       case "flower": return `<g ${tr}><path d="M0 34 V2 M0 20 Q-14 14 -16 4 Q-4 4 0 14" fill="none" stroke="${INK}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${13*Math.cos(a*Math.PI/180)}" cy="${-12+13*Math.sin(a*Math.PI/180)}" rx="10" ry="8" fill="#e8a7b8" stroke="${INK}" stroke-width="2.5"/>`).join("")}<circle cy="-12" r="7" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/></g>`;
       case "fence": return `<g ${tr}>${[-42,-21,0,21,42].filter((v,i)=>!(alt&&i===2)).map(v=>`<path d="M${v-6} 22 V-14 L${v} -22 L${v+6} -14 V22Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<path d="M-52 -6 H52 M-52 10 H52" stroke="${INK}" stroke-width="3"/></g>`;
       case "bird": return `<g ${tr} ${alt?'':''}><path d="M-20 6 Q-6 -14 12 -8 Q24 -18 30 -10 Q20 -4 18 4 Q6 16 -12 12 Q-24 10 -20 6Z" fill="${alt?INK:"#c9a86a"}" stroke="${INK}" stroke-width="3"/><circle cx="14" cy="-7" r="2.5" fill="${alt?PAPER:INK}"/><path d="M-8 2 Q2 -8 12 0 Q0 8 -8 2Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/><path d="M-20 6 L-34 -2 M-18 11 L-32 12" stroke="${INK}" stroke-width="3"/></g>`;
-      case "boat": return `<g ${tr}><path d="M-42 22 H44 L32 42 H-30Z" fill="#a06a42" stroke="${INK}" stroke-width="3"/><line x1="0" y1="22" x2="0" y2="-44" stroke="${INK}" stroke-width="3"/><path d="M3 -42 L3 16 L36 16Z" fill="${alt?"#d98f6a":"#fff6e0"}" stroke="${INK}" stroke-width="3"/><path d="M-3 -34 L-3 16 L-30 16Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M0 -44 L20 -38 L0 -31Z" fill="${INK}"/>`:""}</g>`;
-      case "duck": return `<g ${tr}><ellipse cx="-4" cy="12" rx="30" ry="17" fill="#fff6e0" stroke="${INK}" stroke-width="3"/><circle cx="24" cy="-8" r="14" fill="#fff6e0" stroke="${INK}" stroke-width="3"/><path d="M36 -8 L52 -3 L36 3Z" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="27" cy="-11" r="2.5" fill="${alt?PAPER:INK}"/><path d="M-18 8 Q0 -4 16 8 Q0 20 -18 8Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${alt?`<path d="M12 -20 Q24 -34 38 -20Z" fill="${INK}"/>`:""}</g>`;
+      case "boat": return `<g ${tr}><path d="M-42 22 H44 L32 42 H-30Z" fill="#a06a42" stroke="${INK}" stroke-width="3"/><line x1="0" y1="22" x2="0" y2="-44" stroke="${INK}" stroke-width="3"/><path d="M3 -42 L3 16 L36 16Z" fill="${A('sail')?"#d98f6a":"#fff6e0"}" stroke="${INK}" stroke-width="3"/><path d="M-3 -34 L-3 16 L-30 16Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${A('flag')?`<path d="M0 -44 L20 -38 L0 -31Z" fill="${INK}"/>`:""}</g>`;
+      case "duck": return `<g ${tr}><ellipse cx="-4" cy="12" rx="30" ry="17" fill="#fff6e0" stroke="${INK}" stroke-width="3"/><circle cx="24" cy="-8" r="14" fill="#fff6e0" stroke="${INK}" stroke-width="3"/><path d="M36 -8 L52 -3 L36 3Z" fill="${A('beak')?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="27" cy="-11" r="2.5" fill="${A('beak')?PAPER:INK}"/><path d="M-18 8 Q0 -4 16 8 Q0 20 -18 8Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${A('hat')?`<path d="M12 -20 Q24 -34 38 -20Z" fill="${INK}"/>`:""}</g>`;
       case "bridge": return `<g ${tr}><path d="M-62 28 Q0 -28 62 28" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-62 40 Q0 -12 62 40" fill="none" stroke="${INK}" stroke-width="3"/>${[-44,-22,0,22,44].map(v=>`<line x1="${v}" y1="${28-Math.abs(44-Math.abs(v))*.55}" x2="${v}" y2="40" stroke="${INK}" stroke-width="2.5"/>`).join("")}${alt?`<line x1="0" y1="-24" x2="0" y2="-48" stroke="${INK}" stroke-width="3"/><path d="M0 -48 L24 -42 L0 -35Z" fill="${INK}"/>`:""}</g>`;
-      case "person": return `<g ${tr}><circle cy="-34" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-18 -40 Q0 -58 18 -40 L24 -34 H-24Z" fill="${INK}"/>`:`<path d="M-15 -42 Q0 -54 15 -42" fill="none" stroke="${INK}" stroke-width="4"/>`}<path d="M-14 -18 H14 L20 34 H-20Z" fill="${alt?"#8a5a7a":"#5a7a8a"}" stroke="${INK}" stroke-width="3"/><path d="M-14 -8 L-30 14 M14 -8 L30 14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-10 34 V52 M10 34 V52" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<circle cx="0" cy="4" r="4" fill="${INK}"/><circle cx="0" cy="18" r="4" fill="${INK}"/>`:""}</g>`;
-      case "lighthouse": return `<g ${tr}><path d="M-18 52 L-11 -28 H11 L18 52Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-14 18 H14 L16 34 H-16Z M-12 -10 H12 L13 4 H-13Z" fill="${alt?INK:GRAY}"/><rect x="-12" y="-44" width="24" height="16" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-16 -44 L0 -58 L16 -44Z" fill="${INK}"/></g>`;
+      case "person": return `<g ${tr}><circle cy="-34" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('hat')?`<path d="M-18 -40 Q0 -58 18 -40 L24 -34 H-24Z" fill="${INK}"/>`:`<path d="M-15 -42 Q0 -54 15 -42" fill="none" stroke="${INK}" stroke-width="4"/>`}<path d="M-14 -18 H14 L20 34 H-20Z" fill="${A('clothes')?"#8a5a7a":"#5a7a8a"}" stroke="${INK}" stroke-width="3"/><path d="M-14 -8 L-30 14 M14 -8 L30 14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-10 34 V52 M10 34 V52" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${A('clothes')?`<circle cx="0" cy="4" r="4" fill="${INK}"/><circle cx="0" cy="18" r="4" fill="${INK}"/>`:""}</g>`;
+      case "lighthouse": return `<g ${tr}><path d="M-18 52 L-11 -28 H11 L18 52Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-14 18 H14 L16 34 H-16Z M-12 -10 H12 L13 4 H-13Z" fill="${A('stripes')?INK:GRAY}"/><rect x="-12" y="-44" width="24" height="16" fill="${A('lamp')?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-16 -44 L0 -58 L16 -44Z" fill="${INK}"/></g>`;
       case "umbrella": return `<g ${tr}><path d="M-44 0 A44 44 0 0 1 44 0 Q33 -10 22 0 Q11 -10 0 0 Q-11 -10 -22 0 Q-33 -10 -44 0Z" fill="${alt?"#c96a5a":"#d9a05a"}" stroke="${INK}" stroke-width="3"/><path d="M0 -42 V34 Q0 46 -12 44" fill="none" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-20" cy="-22" r="5" fill="${INK}"/><circle cx="16" cy="-28" r="5" fill="${INK}"/><circle cx="26" cy="-10" r="4" fill="${INK}"/>`:""}</g>`;
       case "crab": return `<g ${tr}><ellipse rx="24" ry="16" fill="#d98a6a" stroke="${INK}" stroke-width="3"/><circle cx="-9" cy="-16" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><circle cx="9" cy="-16" r="4" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${alt?"":`<circle cx="-34" cy="-12" r="11" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="34" cy="-12" r="11" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>`}<path d="M-22 10 L-38 22 M22 10 L38 22 M-24 2 H-42 M24 2 H42" stroke="${INK}" stroke-width="3"/></g>`;
       case "mushroom": return `<g ${tr}><path d="M-30 2 A30 24 0 0 1 30 2Z" fill="#c96a5a" stroke="${INK}" stroke-width="3"/><path d="M-11 2 H11 L14 30 H-14Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-14" cy="-10" r="5" fill="${INK}"/><circle cx="8" cy="-16" r="6" fill="${INK}"/><circle cx="18" cy="-4" r="4" fill="${INK}"/>`:`<circle cx="-12" cy="-9" r="4" fill="${PAPER}"/><circle cx="10" cy="-13" r="5" fill="${PAPER}"/>`}</g>`;
@@ -452,12 +454,12 @@ loadWeather();
       case "deer": return `<g ${tr}><ellipse cx="-4" cy="8" rx="34" ry="20" fill="#c09a6a" stroke="${INK}" stroke-width="3"/><path d="M24 -2 L38 -26" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><ellipse cx="44" cy="-30" rx="15" ry="11" fill="#c09a6a" stroke="${INK}" stroke-width="3"/><path d="M38 -40 L30 -58 M30 -50 L20 -54 M46 -41 L48 -60 M48 -51 L58 -56" stroke="${INK}" stroke-width="3" fill="none"/><path d="M-24 24 V50 M18 24 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<circle cx="-16" cy="2" r="4" fill="${PAPER}"/><circle cx="4" cy="12" r="4" fill="${PAPER}"/><circle cx="-2" cy="-6" r="3.5" fill="${PAPER}"/>`:""}</g>`;
       case "stall": return `<g ${tr}><rect x="-46" y="-2" width="92" height="48" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-56 -2 L-44 -34 H44 L56 -2Z" fill="#c96a5a" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-36 -32 L-28 -4 M-12 -33 L-9 -4 M12 -33 L9 -4 M36 -32 L28 -4" stroke="${INK}" stroke-width="3"/>`:""}<circle cx="-26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="22" r="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><circle cx="26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/></g>`;
       case "card": return `<g ${tr}><rect x="-26" y="-42" width="52" height="84" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cy="-14" r="16" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-26 26 Q0 8 26 26 V42 H-26Z" fill="${GRAY}"/>`:`<path d="M0 30 V-2 M0 14 Q-16 8 -18 -4 Q-4 -4 0 8" fill="none" stroke="${INK}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${12*Math.cos(a*Math.PI/180)}" cy="${-16+12*Math.sin(a*Math.PI/180)}" rx="9" ry="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<circle cy="-16" r="6" fill="${INK}"/>`}</g>`;
-      case "man": return `<g ${tr}><circle cy="-42" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-20 -48 H20 L14 -60 H-14Z" fill="${INK}"/><rect x="-20" y="-50" width="40" height="5" fill="${INK}"/>`:`<path d="M-15 -50 Q0 -62 15 -50" fill="none" stroke="${INK}" stroke-width="5"/>`}<path d="M-17 -26 H17 L20 24 H-20Z" fill="${alt?"#5a6a8a":"#6a7a5a"}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M0 -26 L-6 -14 H6Z M0 -14 L-5 12 H5Z" fill="${INK}"/>`:`<path d="M-8 -26 L0 -12 L8 -26" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="0" r="3" fill="${INK}"/><circle cx="0" cy="13" r="3" fill="${INK}"/>`}<path d="M-17 -16 L-32 12 M17 -16 L32 12" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-11 24 V54 M11 24 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
-      case "woman": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<ellipse cx="0" cy="-56" rx="27" ry="7" fill="${INK}"/><path d="M-14 -56 A14 12 0 0 1 14 -56Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-16 -46 Q-18 -64 0 -62 Q18 -64 16 -46 L20 -24 Q8 -32 0 -28 Q-8 -32 -20 -24Z" fill="${INK}"/>`}<path d="M-13 -28 H13 L30 38 H-30Z" fill="${alt?"#c07a9a":"#7a9ab0"}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-12" cy="2" r="4.5" fill="${INK}"/><circle cx="10" cy="12" r="4.5" fill="${INK}"/><circle cx="-4" cy="26" r="4.5" fill="${INK}"/><circle cx="16" cy="-8" r="4" fill="${INK}"/>`:`<path d="M-22 22 H22" stroke="${INK}" stroke-width="3"/>`}<path d="M-13 -18 L-29 8 M13 -18 L29 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<rect x="24" y="6" width="20" height="24" rx="3" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M29 6 Q34 -6 39 6" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}<path d="M-10 38 V56 M10 38 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-17 58 H-3 M3 58 H17" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
-      case "child": return `<g ${tr}><circle cy="-34" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-15 -40 A15 13 0 0 1 15 -40 L30 -36 H-15Z" fill="${INK}"/>`:`<path d="M-14 -42 Q0 -54 14 -42" fill="none" stroke="${INK}" stroke-width="5"/>`}<rect x="-16" y="-19" width="32" height="34" rx="5" fill="${alt?"#e0a84e":"#7ab08a"}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-16 -6 H16 M-16 5 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="-2" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-16 -10 L-30 8 M16 -10 L30 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-14 15 H14 L16 32 H3 V22 H-3 V32 H-16Z" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-9 32 V50 M9 32 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 52 H-2 M2 52 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
-      case "grandma": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="0" cy="-62" r="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-15 -48 Q0 -60 15 -48" fill="none" stroke="${INK}" stroke-width="4"/>`:`<path d="M-17 -42 Q0 -64 17 -42 L21 -30 Q0 -40 -21 -30Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-15 -28 H15 L18 2 H-18Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-15 -28 L0 -8 L15 -28 L15 -16 L0 2 L-15 -16Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<circle cx="0" cy="-14" r="3" fill="${INK}"/><circle cx="0" cy="-3" r="3" fill="${INK}"/>`}<path d="M-18 2 H18 L28 46 H-28Z" fill="${alt?"#9a7ab0":"#b08a6a"}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-24 30 H24" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-15 -18 L-30 10 M15 -18 L30 10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 56 H-2 M2 56 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
-      case "grandpa": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-21 -50 H21 L15 -62 H-15Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="-7" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="8" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M-1 -43 H2" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-15 -52 Q0 -60 15 -52" fill="none" stroke="${INK}" stroke-width="4"/><path d="M-8 -32 Q0 -26 8 -32" fill="none" stroke="${INK}" stroke-width="3"/>`}<path d="M-17 -27 H17 L19 26 H-19Z" fill="${alt?"#7a6a5a":"#8a9a7a"}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-17 -27 L0 -6 L17 -27 V26 H-17Z" fill="none" stroke="${INK}" stroke-width="2.5"/>`:`<rect x="-12" y="8" width="10" height="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-17 -16 L-31 12 M17 -16 L30 8" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${alt?`<path d="M34 2 V56" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M34 2 Q46 -4 44 8" fill="none" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-11 26 V54 M11 26 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
-      case "clothesline": return `<g ${tr}><path d="M-92 -18 Q0 2 92 -18" fill="none" stroke="${INK}" stroke-width="3"/><g transform="translate(-58 -12)"><path d="M-16 -6 L-24 4 L-16 10 V34 H16 V10 L24 4 L16 -6 Q0 2 -16 -6Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${alt?`<path d="M-16 12 H16 M-16 22 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="16" r="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`}</g><g transform="translate(0 -8)"><path d="M-14 -6 H14 L24 36 H-24Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${alt?`<circle cx="-7" cy="14" r="4" fill="${INK}"/><circle cx="8" cy="24" r="4" fill="${INK}"/>`:`<path d="M-18 24 H18" stroke="${INK}" stroke-width="3"/>`}</g><g transform="translate(58 -12)"><rect x="-17" y="-6" width="34" height="24" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-17 18 L-13 38 H-3 L0 24 L3 38 H13 L17 18" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/></g></g>`;
+      case "man": return `<g ${tr}><circle cy="-42" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('hat')?`<path d="M-20 -48 H20 L14 -60 H-14Z" fill="${INK}"/><rect x="-20" y="-50" width="40" height="5" fill="${INK}"/>`:`<path d="M-15 -50 Q0 -62 15 -50" fill="none" stroke="${INK}" stroke-width="5"/>`}<path d="M-17 -26 H17 L20 24 H-20Z" fill="${A('clothes')?"#5a6a8a":"#6a7a5a"}" stroke="${INK}" stroke-width="3"/>${A('clothes')?`<path d="M0 -26 L-6 -14 H6Z M0 -14 L-5 12 H5Z" fill="${INK}"/>`:`<path d="M-8 -26 L0 -12 L8 -26" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="0" r="3" fill="${INK}"/><circle cx="0" cy="13" r="3" fill="${INK}"/>`}<path d="M-17 -16 L-32 12 M17 -16 L32 12" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-11 24 V54 M11 24 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "woman": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('hat')?`<ellipse cx="0" cy="-56" rx="27" ry="7" fill="${INK}"/><path d="M-14 -56 A14 12 0 0 1 14 -56Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-16 -46 Q-18 -64 0 -62 Q18 -64 16 -46 L20 -24 Q8 -32 0 -28 Q-8 -32 -20 -24Z" fill="${INK}"/>`}<path d="M-13 -28 H13 L30 38 H-30Z" fill="${A('dress')?"#c07a9a":"#7a9ab0"}" stroke="${INK}" stroke-width="3"/>${A('dress')?`<circle cx="-12" cy="2" r="4.5" fill="${INK}"/><circle cx="10" cy="12" r="4.5" fill="${INK}"/><circle cx="-4" cy="26" r="4.5" fill="${INK}"/><circle cx="16" cy="-8" r="4" fill="${INK}"/>`:`<path d="M-22 22 H22" stroke="${INK}" stroke-width="3"/>`}<path d="M-13 -18 L-29 8 M13 -18 L29 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${A('bag')?`<rect x="24" y="6" width="20" height="24" rx="3" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M29 6 Q34 -6 39 6" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}<path d="M-10 38 V56 M10 38 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-17 58 H-3 M3 58 H17" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "child": return `<g ${tr}><circle cy="-34" r="14" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('cap')?`<path d="M-15 -40 A15 13 0 0 1 15 -40 L30 -36 H-15Z" fill="${INK}"/>`:`<path d="M-14 -42 Q0 -54 14 -42" fill="none" stroke="${INK}" stroke-width="5"/>`}<rect x="-16" y="-19" width="32" height="34" rx="5" fill="${A('clothes')?"#e0a84e":"#7ab08a"}" stroke="${INK}" stroke-width="3"/>${A('clothes')?`<path d="M-16 -6 H16 M-16 5 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="-2" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-16 -10 L-30 8 M16 -10 L30 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-14 15 H14 L16 32 H3 V22 H-3 V32 H-16Z" fill="${A('clothes')?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-9 32 V50 M9 32 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 52 H-2 M2 52 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "grandma": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('hair')?`<circle cx="0" cy="-62" r="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-15 -48 Q0 -60 15 -48" fill="none" stroke="${INK}" stroke-width="4"/>`:`<path d="M-17 -42 Q0 -64 17 -42 L21 -30 Q0 -40 -21 -30Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-15 -28 H15 L18 2 H-18Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${A('clothes')?`<path d="M-15 -28 L0 -8 L15 -28 L15 -16 L0 2 L-15 -16Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<circle cx="0" cy="-14" r="3" fill="${INK}"/><circle cx="0" cy="-3" r="3" fill="${INK}"/>`}<path d="M-18 2 H18 L28 46 H-28Z" fill="${A('clothes')?"#9a7ab0":"#b08a6a"}" stroke="${INK}" stroke-width="3"/>${A('clothes')?`<path d="M-24 30 H24" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-15 -18 L-30 10 M15 -18 L30 10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 56 H-2 M2 56 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "grandpa": return `<g ${tr}><circle cy="-44" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${A('hat')?`<path d="M-21 -50 H21 L15 -62 H-15Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="-7" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="8" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M-1 -43 H2" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-15 -52 Q0 -60 15 -52" fill="none" stroke="${INK}" stroke-width="4"/><path d="M-8 -32 Q0 -26 8 -32" fill="none" stroke="${INK}" stroke-width="3"/>`}<path d="M-17 -27 H17 L19 26 H-19Z" fill="${A('clothes')?"#7a6a5a":"#8a9a7a"}" stroke="${INK}" stroke-width="3"/>${A('clothes')?`<path d="M-17 -27 L0 -6 L17 -27 V26 H-17Z" fill="none" stroke="${INK}" stroke-width="2.5"/>`:`<rect x="-12" y="8" width="10" height="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-17 -16 L-31 12 M17 -16 L30 8" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${A('cane')?`<path d="M34 2 V56" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M34 2 Q46 -4 44 8" fill="none" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-11 26 V54 M11 26 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "clothesline": return `<g ${tr}><path d="M-92 -18 Q0 2 92 -18" fill="none" stroke="${INK}" stroke-width="3"/><g transform="translate(-58 -12)"><path d="M-16 -6 L-24 4 L-16 10 V34 H16 V10 L24 4 L16 -6 Q0 2 -16 -6Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${A('left')?`<path d="M-16 12 H16 M-16 22 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="16" r="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`}</g><g transform="translate(0 -8)"><path d="M-14 -6 H14 L24 36 H-24Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${A('mid')?`<circle cx="-7" cy="14" r="4" fill="${INK}"/><circle cx="8" cy="24" r="4" fill="${INK}"/>`:`<path d="M-18 24 H18" stroke="${INK}" stroke-width="3"/>`}</g><g transform="translate(58 -12)"><rect x="-17" y="-6" width="34" height="24" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-17 18 L-13 38 H-3 L0 24 L3 38 H13 L17 18" fill="${A('right')?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/></g></g>`;
       default: return "";
     }
   }
@@ -540,17 +542,74 @@ loadWeather();
   let lastSceneIndex=-1;
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   let hardMode=false;
-  function sceneSVG(scene,diffSet,panel){
+  // 요소별 부분 판정 지점(요소 안쪽 좌표): 집 굴뚝·연기, 사람 모자·가방처럼 중심에서 먼 부분도 눌러서 맞힐 수 있게
+  const ANCHORS={
+    sun:[[0,0]], cloud:[[0,0]], mountain:[[0,-32],[0,12]],
+    house:[[0,0],[32,-48],[42,-70],[-26,12],[0,28],[0,-42],[-48,-10],[48,-10]],
+    tree:[[0,-30],[-26,-6],[26,-6],[0,16]], pine:[[0,-50],[0,-14],[0,22]],
+    flower:[[0,-12],[0,20]], fence:[[0,0],[-42,0],[42,0]], bird:[[0,0]],
+    boat:[[0,-40],[0,8],[0,30]], duck:[[28,-12],[0,12]], bridge:[[0,-42],[0,6],[-44,26],[44,26]],
+    person:[[0,-40],[0,8]], lighthouse:[[0,-44],[0,6],[0,38]], umbrella:[[0,-24],[0,16]],
+    crab:[[-34,-12],[34,-12],[0,4]], mushroom:[[0,-12],[0,16]], rabbit:[[18,-28],[0,12]],
+    lantern:[[0,-6]], butterfly:[[-20,-12],[20,-12],[0,12]], deer:[[42,-36],[0,6]],
+    stall:[[0,-22],[0,22]], card:[[0,-16],[0,22]],
+    man:[[0,-54],[0,-12],[0,22]], woman:[[0,-56],[34,16],[0,12]], child:[[10,-40],[0,-2],[0,26]],
+    grandma:[[0,-56],[0,12]], grandpa:[[0,-56],[34,20],[0,12]],
+    clothesline:[[-58,8],[0,12],[58,10]]
+  };
+  // 한 요소 안에서도 부분별로 따로 틀린 곳이 될 수 있게 나눈 부분 목록
+  // at=빨간 동그라미 중심(요소 안쪽 좌표), hits=눌러도 인정되는 지점들, r=동그라미 반지름
+  const PARTS={
+    house:[{id:"chimney",at:[36,-56],hits:[[32,-42],[36,-60],[44,-70]],r:27},
+           {id:"door",at:[-8,18],hits:[[0,28],[-26,12],[0,14]],r:34}],
+    boat:[{id:"flag",at:[8,-38],hits:[[8,-38],[0,-44]],r:24},
+          {id:"sail",at:[14,-12],hits:[[14,-24],[16,4],[4,-12]],r:30}],
+    duck:[{id:"hat",at:[24,-24],hits:[[24,-24],[14,-18]],r:24},
+          {id:"beak",at:[38,-6],hits:[[42,-4],[28,-10]],r:24}],
+    person:[{id:"hat",at:[0,-42],hits:[[0,-42]],r:26},
+            {id:"clothes",at:[0,10],hits:[[0,-6],[0,12],[0,26]],r:32}],
+    lighthouse:[{id:"lamp",at:[0,-44],hits:[[0,-44],[0,-52]],r:25},
+                {id:"stripes",at:[0,12],hits:[[0,-4],[0,16],[0,32]],r:30}],
+    man:[{id:"hat",at:[0,-54],hits:[[0,-54]],r:26},
+         {id:"clothes",at:[0,0],hits:[[0,-16],[0,2],[0,18]],r:32}],
+    woman:[{id:"hat",at:[0,-54],hits:[[0,-54]],r:27},
+           {id:"dress",at:[0,10],hits:[[0,-12],[0,10],[0,28]],r:34},
+           {id:"bag",at:[34,18],hits:[[34,18],[34,6]],r:25}],
+    child:[{id:"cap",at:[6,-42],hits:[[6,-42],[20,-38]],r:25},
+           {id:"clothes",at:[0,6],hits:[[0,-8],[0,8],[0,24]],r:31}],
+    grandma:[{id:"hair",at:[0,-54],hits:[[0,-56]],r:26},
+             {id:"clothes",at:[0,12],hits:[[0,-14],[0,12],[0,32]],r:34}],
+    grandpa:[{id:"hat",at:[0,-52],hits:[[0,-54],[0,-43]],r:27},
+             {id:"clothes",at:[0,4],hits:[[0,-14],[0,6],[0,20]],r:32},
+             {id:"cane",at:[36,28],hits:[[34,8],[34,30],[34,50]],r:25}],
+    clothesline:[{id:"left",at:[-58,10],hits:[[-58,4],[-58,20]],r:28},
+                 {id:"mid",at:[0,14],hits:[[0,4],[0,22]],r:28},
+                 {id:"right",at:[58,14],hits:[[58,6],[58,26]],r:28}]
+  };
+  function partsOf(type){
+    if(PARTS[type]) return PARTS[type];
+    const a=ANCHORS[type]||[[0,0]];
+    return [{id:"main",at:a[0],hits:a,r:36}];
+  }
+  // 판정 지점을 그림 좌표(viewBox 400x295, 세로 1.18배)로 변환
+  function anchorPoints(e){
+    const sc=e[3]*1.1;
+    return (ANCHORS[e[0]]||[[0,0]]).map(([ax,ay])=>[e[1]+ax*sc,(e[2]+ay*sc)*1.18]);
+  }
+  function sceneSVG(scene,diffList,panel){
     const order=scene.els.map((e,i)=>i).sort((x,y)=>scene.els[x][2]-scene.els[y][2]);
     const els=order.map(i=>{
       const e=scene.els[i]; const [type,x,y]=e; const sc=e[3]*1.1;
-      const alt = panel==="bottom" && diffSet.has(i);
+      const alt = panel==="bottom" ? new Set(diffList.filter(d=>d.i===i).map(d=>d.part)) : null;
       return `<g pointer-events="none">${E(type,x,y,sc,alt)}</g>`;
     }).join("");
-    // 틀린 부분 눌림 영역 + 손으로 그린 듯한 빨간 동그라미 (위·아래 어느 쪽을 눌러도 인정)
-    const hits=[...diffSet].map(i=>{
-      const e=scene.els[i]; const r=hardMode?34:42;
-      return `<g class="diff-el" data-i="${i}" role="button" aria-label="틀린 곳"><circle class="hit" cx="${e[1]}" cy="${e[2]*1.18}" r="${r}"/><circle class="marker" cx="${e[1]}" cy="${e[2]*1.18}" r="${r-4}"/></g>`;
+    // 부분별 눌림 영역 + 손으로 그린 듯한 빨간 동그라미 (위·아래 어느 쪽을 눌러도, 그 부분만 따로 인정)
+    const hits=[...diffList].sort((a,b)=>b.r-a.r).map(d=>{ // 작은 부분이 위에 오게 해서 겹칠 때 그 부분이 먼저 눌리게
+      const e=scene.els[d.i]; const sc=e[3]*1.1;
+      const pt=([ax,ay])=>[e[1]+ax*sc,(e[2]+ay*sc)*1.18];
+      const [mx,my]=pt(d.at); const r=d.r*(hardMode?0.88:1);
+      const circles=d.hits.map(h=>{const [hx,hy]=pt(h);return `<circle class="hit" cx="${hx}" cy="${hy}" r="${r+8}"/>`;}).join("");
+      return `<g class="diff-el" data-i="${d.key}" role="button" aria-label="틀린 곳">${circles}<circle class="marker" cx="${mx}" cy="${my}" r="${r}"/></g>`;
     }).join("");
     // feTurbulence+feDisplacementMap으로 선을 살짝 흔들어 사람이 손으로 그린 그림체로
     return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#7a5a30" opacity=".06"/></pattern></defs><g filter="url(#handDrawn)"><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g></g><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/>${hits}</svg>`;
@@ -562,29 +621,43 @@ loadWeather();
     document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;
     document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 천천히 살펴보세요.":"위·아래 그림에서 다른 곳을 눌러 보세요.";
     msg.textContent=""; againBtn.classList.remove("show");
-    const candidates=scene.els.map((e,i)=>i).filter(i=>scene.els[i][4]===1);
-    const diffSet=new Set(shuffle(candidates).slice(0,total));
-    boxTop.innerHTML=sceneSVG(scene,diffSet,"top");
-    boxBottom.innerHTML=sceneSVG(scene,diffSet,"bottom");
+    // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
+    const candidates=[];
+    scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
+    const diffList=[]; const perEl={};
+    for(const c of shuffle(candidates)){
+      if(diffList.length>=total) break;
+      if((perEl[c.i]||0)>=2) continue; // 한 요소에 몰리지 않게 최대 2곳까지
+      perEl[c.i]=(perEl[c.i]||0)+1; diffList.push(c);
+    }
+    for(const c of shuffle(candidates)){ if(diffList.length>=total) break; if(!diffList.includes(c)) diffList.push(c); }
+    boxTop.innerHTML=sceneSVG(scene,diffList,"top");
+    boxBottom.innerHTML=sceneSVG(scene,diffList,"bottom");
     let found=0; const foundSet=new Set();
+    // 부분 판정: 틀린 요소의 어느 부분(굴뚝·모자·가방 등) 근처를 눌러도 인정. 가장 가까운 틀린 곳으로 판정
+    const tapRange=hardMode?46:56;
     [boxTop,boxBottom].forEach(box=>{
-      box.querySelectorAll(".diff-el").forEach(g=>{
-        g.addEventListener("click",()=>{
-          const i=+g.dataset.i;
-          if(foundSet.has(i)) return;
-          foundSet.add(i); found++;
+      const svg=box.querySelector("svg");
+      svg.addEventListener("click",ev=>{
+        const r=svg.getBoundingClientRect();
+        const x=(ev.clientX-r.left)/r.width*400, y=(ev.clientY-r.top)/r.height*295;
+        let best=-1, bestDist=Infinity;
+        diffSet.forEach(i=>{
+          anchorPoints(scene.els[i]).forEach(([ax,ay])=>{
+            const d=Math.hypot(x-ax,y-ay);
+            if(d<bestDist){bestDist=d;best=i;}
+          });
+        });
+        if(best>=0 && bestDist<=tapRange){
+          if(foundSet.has(best)){msg.textContent="이미 찾은 곳이에요.";return;}
+          foundSet.add(best); found++;
           // 위·아래 양쪽 그림에 모두 빨간 동그라미
-          document.querySelectorAll(`.diff-el[data-i="${i}"]`).forEach(el=>el.classList.add("found"));
+          document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;
           if(found>=total){msg.textContent="🎉 다 찾았어요!";againBtn.classList.add("show");}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
-        });
-      });
-      const svg=box.querySelector("svg");
-      svg.addEventListener("click",ev=>{
-        if(ev.target.closest(".diff-el")) return;
-        const r=svg.getBoundingClientRect();
-        const x=(ev.clientX-r.left)/r.width*400, y=(ev.clientY-r.top)/r.height*295;
+          return;
+        }
         const mark=document.createElementNS("http://www.w3.org/2000/svg","g");
         mark.setAttribute("pointer-events","none");
         mark.innerHTML=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#111" stroke-width="3.5" opacity=".65"/><path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="#111" stroke-width="3.5" opacity=".65"/>`;
