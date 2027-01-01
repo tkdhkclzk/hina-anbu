@@ -120,9 +120,10 @@
   }
 
   /* 숨은그림찾기: 한 장 장면 + 아래 물건 목록 */
-  .find-diff { display:flex; gap:12px; margin:14px auto 4px; max-width:520px; }
-  .find-diff button { min-height:72px; font-size:28px; border-radius:2px; background:#fdf8ea; color:#111; border:3px solid #111; }
+  .find-diff { display:flex; gap:12px; margin:16px auto 4px; width:100%; max-width:none; }
+  .find-diff button { flex:1 1 0; min-width:0; min-height:80px; padding:12px 6px; font-size:28px; white-space:nowrap; border-radius:2px; background:#fdf8ea; color:#111; border:3px solid #111; }
   .find-diff button.on { background:#111; color:#f5ead0; }
+  .find-diff #findRefreshBtn { display:block; width:auto; max-width:none; min-height:80px; margin:0; font-size:28px; background:#f5ead0; color:#111; border:3px solid #111; border-radius:2px; box-shadow:none; }
   .find-list { list-style:none; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:16px 4px 0; padding:14px 10px; border-top:3px double #111; border-bottom:1px solid #111; }
   .find-list li { font-size:28px; font-weight:700; padding:6px 16px; border:2px solid #111; border-radius:999px; background:#fdf8ea; }
   .find-list li.done { color:#c62828; border-color:#c62828; text-decoration:line-through; opacity:.75; }
@@ -180,12 +181,16 @@
   .weather-tip{font-size:28px;font-weight:700;line-height:1.5;word-break:keep-all;margin-top:14px;background:#fff8ec;border:3px solid #e8d5b5;border-radius:16px;padding:14px 16px}
   .diff-el.hinted .marker{opacity:.7}
   @media(max-width:480px){.cal-grid div{font-size:21px;padding:5px 0}.cal-grid .flower{font-size:22px}.weather-tip{font-size:25px}#hintBtn{font-size:27px}}
+  @media(max-width:480px){
+    .find-diff{gap:8px}
+    .find-diff button,.find-diff #findRefreshBtn{min-height:72px;font-size:25px;padding:10px 2px}
+  }
   @media(max-width:360px){
     .text{font-size:26px}
     .label{font-size:24px}
     button{font-size:24px;padding:12px 4px}
-    .find-diff button{font-size:24px}
-    #findRefreshBtn,#findAgainBtn{font-size:26px}
+    .find-diff button,.find-diff #findRefreshBtn{font-size:23px}
+    #findAgainBtn{font-size:26px}
     .diff-title{letter-spacing:3px}
   }
 </style>
@@ -254,12 +259,12 @@
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
       <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="scene-box" id="findSceneBottom"></div></div>
     </div>
-    <div class="find-diff" role="group" aria-label="난이도 고르기">
+    <div class="find-diff" role="group" aria-label="쉽게, 어렵게, 새 그림 고르기">
       <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
       <button id="findHardBtn" type="button">🔥 어렵게</button>
+      <button id="findRefreshBtn" type="button">🔄 새 그림</button>
     </div>
     <button id="hintBtn" type="button">💡 힌트 보기</button>
-    <button id="findRefreshBtn" type="button">🔄 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
   </section>
