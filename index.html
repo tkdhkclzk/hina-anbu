@@ -41,10 +41,14 @@
   #voiceBtn { background: #8a4b00; color: #ffffff; border: 3px solid #8a4b00; }
   #shareBtn { background: #ffffff; color: #8a4b00; border: 3px solid #8a4b00; }
   button:focus-visible { outline: 5px solid #1a73e8; outline-offset: 3px; }
-  .find-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }
-  .find-cell { min-height:96px; max-width:none; font-size:58px; background:#fff8ec; border:3px solid #e8d5b5; padding:6px; }
-  .find-cell.found { background:#e6f4ea; border-color:#2e7d32; }
+  .diff-wrap { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; }
+  .diff-panel { text-align:center; }
+  .diff-title { font-size:28px; font-weight:700; margin-bottom:10px; }
+  .find-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .find-cell { min-height:72px; max-width:none; font-size:44px; background:#fff8ec; border:3px solid #e8d5b5; padding:4px; border-radius:14px; }
+  .find-cell.found { background:#e6f4ea; border-color:#2e7d32; outline:4px solid #2e7d32; }
   .find-cell.wrong { background:#fdecea; border-color:#c62828; }
+  @media (max-width:480px){ .diff-wrap{gap:10px;} .find-cell{min-height:60px;font-size:34px;} .diff-title{font-size:24px;} }
   #findMsg { margin-top:16px; font-size:30px; font-weight:700; }
   #findAgainBtn { display:none; width:100%; max-width:none; min-height:96px; margin-top:20px; font-size:32px; background:#2e7d32; color:#ffffff; border:3px solid #2e7d32; }
   #findAgainBtn.show { display:block; }
@@ -80,10 +84,13 @@
     <p class="text" id="weatherText" style="margin-top:10px"></p>
   </section>
 
-  <section aria-label="오늘의 숨은그림찾기">
-    <div class="label">🔍 오늘의 두뇌 운동 · 숨은그림찾기</div>
+  <section aria-label="오늘의 틀린그림찾기">
+    <div class="label">🔍 오늘의 두뇌 운동 · 틀린그림찾기</div>
     <p class="text" id="findText"></p>
-    <div class="find-grid" id="findGrid"></div>
+    <div class="diff-wrap">
+      <div class="diff-panel"><div class="diff-title">왼쪽 그림</div><div class="find-grid" id="findGridLeft"></div></div>
+      <div class="diff-panel"><div class="diff-title">오른쪽 그림</div><div class="find-grid" id="findGridRight"></div></div>
+    </div>
     <p id="findMsg" aria-live="polite"></p>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
   </section>
@@ -293,75 +300,60 @@ async function loadWeather(){
 loadWeather();
 
 
-// 숨은그림찾기: 접속할 때마다, 다시 할 때마다 랜덤 장면·배치, 큰 그림, 쉬운 난이도
+// 틀린그림찾기: 그림 2개를 나란히 보여주고 틀린 부분 3곳을 눌러 찾기. 매번 랜덤.
 const FIND_SCENES=[
- {name:"꽃밭", fill:["🌸","🌼","🌷","🌻"], target:"🦋", targetName:"나비"},
- {name:"과일 바구니", fill:["🍎","🍐","🍊","🍇"], target:"🍓", targetName:"딸기"},
- {name:"바다", fill:["🐠","🐟","🦀","🐚"], target:"🐢", targetName:"거북이"},
- {name:"숲속", fill:["🌲","🌳","🍄","🌿"], target:"🦉", targetName:"부엉이"},
- {name:"하늘", fill:["☁️","⭐","🌙","☀️"], target:"🌈", targetName:"무지개"},
- {name:"동물 친구", fill:["🐶","🐱","🐰","🐷"], target:"🐼", targetName:"판다"},
- {name:"맛있는 간식", fill:["🍞","🍰","🍪","🍩"], target:"🍦", targetName:"아이스크림"},
- {name:"하트", fill:["💛","💙","💚","💜"], target:"❤️", targetName:"빨간 하트"}
+ {name:"꽃밭", fill:["🌸","🌼","🌷","🌻","🦋","🌿"]},
+ {name:"과일 바구니", fill:["🍎","🍐","🍊","🍇","🍓","🍌"]},
+ {name:"바다", fill:["🐠","🐟","🦀","🐚","🐢","⭐"]},
+ {name:"숲속", fill:["🌲","🌳","🍄","🌿","🦉","🌸"]},
+ {name:"하늘", fill:["☁️","⭐","🌙","☀️","🌈","🐦"]},
+ {name:"동물 친구", fill:["🐶","🐱","🐰","🐷","🐼","🦊"]},
+ {name:"맛있는 간식", fill:["🍞","🍰","🍪","🍩","🍦","🍓"]},
+ {name:"하트", fill:["💛","💙","💚","💜","❤️","🧡"]}
 ];
 (function(){
-  const grid=document.getElementById("findGrid"), msg=document.getElementById("findMsg");
-  const againBtn=document.getElementById("findAgainBtn");
+  const gridL=document.getElementById("findGridLeft"), gridR=document.getElementById("findGridRight");
+  const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn");
   let lastSceneIndex=-1;
-
-  function shuffle(arr){
-    const a=arr.slice();
-    for(let i=a.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [a[i],a[j]]=[a[j],a[i]];
-    }
-    return a;
-  }
-
-  function startFindGame(){
-    // 직전 장면과 다른 장면을 무작위로 골라 매번 새 그림이 나오게 한다.
-    let sceneIndex;
-    do { sceneIndex=Math.floor(Math.random()*FIND_SCENES.length); }
-    while(FIND_SCENES.length>1 && sceneIndex===lastSceneIndex);
-    lastSceneIndex=sceneIndex;
-    const scene=FIND_SCENES[sceneIndex];
-
-    document.getElementById("findText").textContent=`${scene.name} 그림 속에서 ${scene.targetName} ${scene.target} 3개를 찾아 눌러 보세요.`;
-    msg.textContent="";
-    againBtn.classList.remove("show");
-    grid.innerHTML="";
-
-    // 채움 그림과 목표 3개의 위치를 매번 무작위로 섞는다.
-    const fillCells=Array.from({length:13},()=>scene.fill[Math.floor(Math.random()*scene.fill.length)]);
-    const cells=shuffle(fillCells.concat([scene.target,scene.target,scene.target]));
-    let found=0;
-
-    cells.forEach((emoji)=>{
+  function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function startGame(){
+    let idx; do{idx=Math.floor(Math.random()*FIND_SCENES.length);}while(FIND_SCENES.length>1&&idx===lastSceneIndex);
+    lastSceneIndex=idx; const scene=FIND_SCENES[idx];
+    document.getElementById("findText").textContent=`${scene.name} 그림 두 개를 비교해 보세요. 서로 다른 곳 3곳을 눌러 보세요. 왼쪽이든 오른쪽이든 눌러도 돼요.`;
+    msg.textContent=""; againBtn.classList.remove("show");
+    gridL.innerHTML=""; gridR.innerHTML="";
+    const left=Array.from({length:16},()=>scene.fill[Math.floor(Math.random()*scene.fill.length)]);
+    const right=left.slice();
+    const diffPos=shuffle([...Array(16).keys()]).slice(0,3);
+    diffPos.forEach(pos=>{
+      let e; do{e=scene.fill[Math.floor(Math.random()*scene.fill.length)];}while(e===left[pos]);
+      right[pos]=e;
+    });
+    let found=0; const foundSet=new Set();
+    const leftBtns=[], rightBtns=[];
+    function makeCell(emoji,pos,side){
       const b=document.createElement("button");
       b.type="button"; b.className="find-cell"; b.textContent=emoji;
-      b.setAttribute("aria-label", emoji===scene.target?scene.targetName:"그림");
+      b.setAttribute("aria-label",(side==="left"?"왼쪽":"오른쪽")+" 그림");
       b.addEventListener("click",()=>{
-        if(b.disabled) return;
-        if(emoji===scene.target){
-          b.classList.add("found"); b.disabled=true; found++;
-          if(found>=3){
-            msg.textContent="🎉 다 찾으셨어요! 새 그림으로 한 번 더 해 보세요.";
-            againBtn.classList.add("show");
-          } else {
-            msg.textContent=`잘 찾으셨어요! ${found}개 찾았어요. ${3-found}개 남았어요.`;
-          }
-        } else {
-          b.classList.add("wrong");
-          msg.textContent="아쉬워요. 천천히 다시 살펴보세요.";
+        if(foundSet.has(pos)) return;
+        if(diffPos.includes(pos)){
+          foundSet.add(pos); found++;
+          leftBtns[pos].classList.add("found"); rightBtns[pos].classList.add("found");
+          if(found>=3){msg.textContent="🎉 다 찾으셨어요! 새 그림으로 한 번 더 해 보세요.";againBtn.classList.add("show");}
+          else msg.textContent=`잘 찾으셨어요! ${found}곳 찾았어요. ${3-found}곳 남았어요.`;
+        }else{
+          b.classList.add("wrong"); msg.textContent="아쉬워요. 두 그림을 천천히 비교해 보세요.";
           setTimeout(()=>b.classList.remove("wrong"),900);
         }
       });
-      grid.appendChild(b);
-    });
+      return b;
+    }
+    left.forEach((e,i)=>{const b=makeCell(e,i,"left");leftBtns.push(b);gridL.appendChild(b);});
+    right.forEach((e,i)=>{const b=makeCell(e,i,"right");rightBtns.push(b);gridR.appendChild(b);});
   }
-
-  againBtn.addEventListener("click", startFindGame);
-  startFindGame();
+  againBtn.addEventListener("click",startGame);
+  startGame();
 })();
 const voiceBtn = document.getElementById("voiceBtn");
 voiceBtn.addEventListener("click", () => {
