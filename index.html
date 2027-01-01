@@ -164,6 +164,22 @@
     #findRefreshBtn,#findAgainBtn{font-size:28px}
     .actions{padding:12px 10px calc(12px + env(safe-area-inset-bottom));gap:10px}
   }
+
+  /* 매일 방문: 작은 실천·도장판·힌트 */
+  #practiceBtn,#hintBtn{width:100%;max-width:none;background:#8a4b00;color:#fff;border:3px solid #8a4b00;margin-top:18px}
+  #practiceBtn.done{background:#4e7a3a;border-color:#4e7a3a}
+  #hintBtn{background:#fdf8ea;color:#111;border:3px solid #111;border-radius:2px;min-height:80px;font-size:30px}
+  .stamp-msg{font-size:30px;font-weight:700;text-align:center;margin-top:14px;word-break:keep-all}
+  .cal-head{text-align:center;font-size:30px;font-weight:700;margin-bottom:12px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+  .cal-grid div{font-size:24px;line-height:1.25;padding:7px 0;border-radius:12px;background:#fff8ec;min-width:0}
+  .cal-grid .dow{font-weight:700;color:#8a4b00;background:none}
+  .cal-grid .today{outline:4px solid #8a4b00;font-weight:700}
+  .cal-grid .future{opacity:.35}
+  .cal-grid .flower{font-size:26px;display:block;line-height:1.1}
+  .weather-tip{font-size:28px;font-weight:700;line-height:1.5;word-break:keep-all;margin-top:14px;background:#fff8ec;border:3px solid #e8d5b5;border-radius:16px;padding:14px 16px}
+  .diff-el.hinted .marker{opacity:.7}
+  @media(max-width:480px){.cal-grid div{font-size:21px;padding:5px 0}.cal-grid .flower{font-size:22px}.weather-tip{font-size:25px}#hintBtn{font-size:27px}}
   @media(max-width:360px){
     .text{font-size:26px}
     .label{font-size:24px}
@@ -194,6 +210,20 @@
     <p class="text" id="tipText"></p>
   </section>
 
+  <section aria-label="오늘의 작은 실천">
+    <div class="label">🌸 오늘의 작은 실천</div>
+    <p class="text" id="practiceText"></p>
+    <button id="practiceBtn" type="button">했어요 🌸</button>
+    <p class="stamp-msg" id="practiceMsg" aria-live="polite"></p>
+  </section>
+
+  <section aria-label="이번 달 꽃 도장판">
+    <div class="label">🌼 꽃 도장판</div>
+    <div class="cal-head" id="calHead"></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="stamp-msg">쉬는 날도 괜찮아요. 오실 때마다 꽃이 피어요.</p>
+  </section>
+
   <section aria-label="오늘과 내일 날씨 안내">
     <div class="label">🌤️ 오늘·내일 날씨</div>
     <div class="weather-days">
@@ -211,10 +241,13 @@
       </div>
     </div>
     <p class="weather-guide" id="weatherText"></p>
+    <p class="weather-tip" id="weatherTip">날씨에 맞는 한마디를 준비하고 있어요.</p>
+    <p class="weather-guide" id="tomorrowPreview"></p>
   </section>
 
   <section class="news" aria-label="오늘의 틀린그림찾기">
     <div class="label">틀린 그림 찾기</div>
+    <p class="news-sub" id="findTodayLabel">오늘의 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸</p>
     <p class="diff-count" id="findCount">틀린 곳 <strong>5곳</strong></p>
     <p class="text" id="findText">위·아래 그림에서 다른 곳을 눌러 보세요.</p>
     <div class="diff-wrap">
@@ -225,6 +258,7 @@
       <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
       <button id="findHardBtn" type="button">🔥 어렵게</button>
     </div>
+    <button id="hintBtn" type="button">💡 힌트 보기</button>
     <button id="findRefreshBtn" type="button">🔄 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
@@ -387,6 +421,32 @@ document.getElementById("dateText").textContent = dateStr;
 document.getElementById("proverbText").textContent = proverb[0];
 document.getElementById("proverbMeaning").textContent = proverb[1];
 document.getElementById("tipText").textContent = tip;
+window.__anbu={practiceDone:false,findFound:0,findTotal:5,findDone:false};
+const PRACTICES=["물 한 컵 천천히 마시기","창문 열고 바깥 공기 쐬기","가족에게 전화 한 통 하기","어깨를 으쓱 올렸다 내리기 5번","좋아하는 노래 한 곡 흥얼거리기","햇빛 좋은 자리에 잠깐 앉기","발목 천천히 돌리기","과일 한 조각 먹기","먼 곳을 바라보며 눈 쉬기","손을 비누로 꼼꼼히 씻기","방 환기하기","따뜻한 차 한 잔 마시기","거울 보며 웃어보기","하늘 올려다보기","손가락 하나씩 펴고 오므리기","천천히 복도 한 바퀴 걷기","오늘 좋은 일 하나 떠올리기","목도리나 겉옷 미리 챙겨두기","식사 천천히 잘 씹어 먹기","좋아하는 사람 목소리 듣기","방 안 물기 닦아두기","낮잠은 짧게 쉬기","채소 한 가지 곁들여 먹기","신문이나 책 소리 내어 읽기","따뜻한 물로 발 씻기","휴대전화 충전해 두기","내일 입을 옷 꺼내두기","창밖 꽃이나 나무 찾아보기","깊게 숨 쉬기 3번","오늘 하루 수고했다고 스스로 말하기"];
+const practice=PRACTICES[((dayIndex%PRACTICES.length)+PRACTICES.length)%PRACTICES.length];
+document.getElementById("practiceText").textContent=practice;
+const todayISO=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+function loadStamps(){try{return new Set(JSON.parse(localStorage.getItem("hina-anbu-stamps")||"[]"));}catch(e){return new Set();}}
+function saveStamp(){const st=loadStamps();st.add(todayISO);try{localStorage.setItem("hina-anbu-stamps",JSON.stringify([...st]));}catch(e){}renderCalendar();}
+function renderCalendar(){
+  const st=loadStamps(),y=now.getFullYear(),m=now.getMonth();
+  document.getElementById("calHead").textContent=`${y}년 ${m+1}월`;
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let h=["일","월","화","수","목","금","토"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<first;i++)h+="<div></div>";
+  for(let d=1;d<=days;d++){
+    const iso=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    h+=`<div class="${d===now.getDate()?"today":""} ${d>now.getDate()?"future":""}">${d}<span class="flower">${st.has(iso)?"🌸":"·"}</span></div>`;
+  }
+  document.getElementById("calGrid").innerHTML=h;
+}
+renderCalendar();
+(function(){
+  const btn=document.getElementById("practiceBtn"),msgEl=document.getElementById("practiceMsg");
+  function mark(){window.__anbu.practiceDone=true;btn.textContent="오늘 실천 완료 🌸";btn.classList.add("done");msgEl.textContent="잘하셨어요! 꽃 도장을 찍었어요 🌸";}
+  try{if(localStorage.getItem("hina-anbu-practice")===todayISO)mark();}catch(e){}
+  btn.addEventListener("click",()=>{try{localStorage.setItem("hina-anbu-practice",todayISO);}catch(e){}saveStamp();mark();});
+})();
 
 // 연속 방문 기록 (이 기기에만 저장)
 try {
@@ -436,6 +496,17 @@ async function loadWeather(){
     document.getElementById("tomorrowTemp").textContent = `최고 ${tomorrowMax}도 · 최저 ${tomorrowMin}도`;
     document.getElementById("tomorrowTemp").style.whiteSpace = "pre-line";
     document.getElementById("weatherText").textContent = `${place} 기준이에요. ${guide}`;
+    const rainCodes=[51,53,55,61,63,65,80,81,82,95,96,99],snowCodes=[71,73,75,77,85,86];
+    document.getElementById("weatherTip").textContent = rainCodes.includes(code)?"☔ 비가 와요. 우산을 챙기고 미끄러운 길을 조심하세요.":
+      snowCodes.includes(code)?"❄️ 눈이 와요. 천천히 걸으시고 따뜻하게 입으세요.":
+      temp<=0?"🧣 많이 추워요. 목도리와 장갑을 꼭 챙기세요.":
+      temp<=8?"🧥 쌀쌀해요. 따뜻한 외투를 입으세요.":
+      temp>=28?"💧 더워요. 물을 자주 드시고 그늘에서 쉬세요.":
+      temp>=23?"☀️ 따뜻해요. 가볍게 입고 물 한 병 챙기세요.":
+      "🌤️ 지내기 좋은 날씨예요. 가벼운 산책도 좋아요.";
+    document.getElementById("tomorrowPreview").textContent = rainCodes.includes(tomorrowCode)?"내일 예고: 비 소식이 있어요. 우산을 미리 챙겨 두세요 ☔":
+      snowCodes.includes(tomorrowCode)?"내일 예고: 눈 소식이 있어요. 따뜻한 옷을 미리 꺼내 두세요 ❄️":
+      `내일 예고: ${tomorrowShort[0]}, 최고 ${tomorrowMax}도예요. 내일도 한마디 보러 오세요 🌿`;
     weatherSpeech = `오늘 ${place} 날씨는 ${todayShort[0]}, 지금 ${temp}도, 최고 ${todayMax}도, 최저 ${todayMin}도예요. 내일은 ${tomorrowShort[0]}, 최고 ${tomorrowMax}도, 최저 ${tomorrowMin}도예요. ${guide}`;
   } catch (e) {
     const m = now.getMonth() + 1;
@@ -450,6 +521,8 @@ async function loadWeather(){
     document.getElementById("tomorrowCond").textContent = "확인 어려움";
     document.getElementById("tomorrowTemp").textContent = "";
     document.getElementById("weatherText").textContent = season;
+    document.getElementById("weatherTip").textContent = "🌿 "+season;
+    document.getElementById("tomorrowPreview").textContent = "내일도 새로운 속담과 그림이 기다리고 있어요 🌸";
     weatherSpeech = season;
   }
 }
@@ -586,7 +659,8 @@ loadWeather();
     return `<g pointer-events="none">${corner(-8,236,1)}${corner(408,236,-1)}${E("person",30,196,.5,false)}${E("child",372,202,.48,false)}</g>`;
   }
   let lastSceneIndex=-1;
-  function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function shuffle(a,rng){a=a.slice();const r=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function seeded(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};}
   let hardMode=false;
   // 요소별 부분 판정 지점(요소 안쪽 좌표): 집 굴뚝·연기, 사람 모자·가방처럼 중심에서 먼 부분도 눌러서 맞힐 수 있게
   const ANCHORS={
@@ -660,8 +734,13 @@ loadWeather();
     // feTurbulence+feDisplacementMap으로 선을 살짝 흔들어 사람이 손으로 그린 그림체로
     return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8"/></filter><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#7a5a30" opacity=".06"/></pattern></defs><g filter="url(#handDrawn)"><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g></g><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/>${hits}</svg>`;
   }
-  function startGame(){
-    let idx; do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);
+  let currentDiff=null,currentFound=null,hintsLeft=3;
+  function startGame(todayFixed){
+    const rng=todayFixed?seeded(dayIndex*2654435761):null;
+    document.getElementById("findTodayLabel").textContent=todayFixed?"오늘의 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
+    let idx;
+    if(todayFixed){idx=Math.floor(rng()*SCENES.length);}
+    else{do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);}
     lastSceneIndex=idx; const scene=SCENES[idx];
     const total=hardMode?7:5;
     document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;
@@ -671,15 +750,16 @@ loadWeather();
     const candidates=[];
     scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
     const diffList=[]; const perEl={};
-    for(const c of shuffle(candidates)){
+    for(const c of shuffle(candidates,rng)){
       if(diffList.length>=total) break;
       if((perEl[c.i]||0)>=2) continue; // 한 요소에 몰리지 않게 최대 2곳까지
       perEl[c.i]=(perEl[c.i]||0)+1; diffList.push(c);
     }
-    for(const c of shuffle(candidates)){ if(diffList.length>=total) break; if(!diffList.includes(c)) diffList.push(c); }
+    for(const c of shuffle(candidates,rng)){ if(diffList.length>=total) break; if(!diffList.includes(c)) diffList.push(c); }
     boxTop.innerHTML=sceneSVG(scene,diffList,"top");
     boxBottom.innerHTML=sceneSVG(scene,diffList,"bottom");
-    let found=0; const foundSet=new Set();
+    let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
+    if(window.__anbu){window.__anbu.findFound=0;window.__anbu.findTotal=total;window.__anbu.findDone=false;}
     // 부분 판정: 각 틀린 부분의 눌림 지점들 중 가장 가까운 곳으로 판정 (집 굴뚝/문처럼 부분별 따로 인정)
     const tapRange=hardMode?52:64;
     const diffPoints=diffList.map(d=>{
@@ -709,9 +789,10 @@ loadWeather();
         if(best!==null && bestDist<=tapRange){
           if(foundSet.has(best)){msg.textContent="이미 찾은 곳이에요.";return;}
           foundSet.add(best); found++;
+          if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;
-          if(found>=total){msg.textContent="🎉 다 찾았어요!";againBtn.classList.add("show");}
+          if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
           return;
         }
@@ -728,13 +809,22 @@ loadWeather();
     hardMode=hard;
     easyBtn.classList.toggle("on",!hard);
     hardBtn.classList.toggle("on",hard);
-    startGame();
+    startGame(true);
   }
   easyBtn.addEventListener("click",()=>setMode(false));
   hardBtn.addEventListener("click",()=>setMode(true));
-  refreshBtn.addEventListener("click",startGame);
-  againBtn.addEventListener("click",startGame);
-  startGame();
+  refreshBtn.addEventListener("click",()=>startGame(false));
+  againBtn.addEventListener("click",()=>startGame(false));
+  document.getElementById("hintBtn").addEventListener("click",()=>{
+    if(!currentDiff||!currentFound)return;
+    const target=currentDiff.find(d=>!currentFound.has(d.key));
+    if(!target){msg.textContent="이미 다 찾으셨어요! 🎉";return;}
+    if(hintsLeft<=0){msg.textContent="힌트를 다 쓰셨어요. 천천히 비교해 보세요.";return;}
+    hintsLeft--;
+    document.querySelectorAll(`.diff-el[data-i="${target.key}"]`).forEach(el=>el.classList.add("hinted"));
+    msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
+  });
+  startGame(true);
 })();
 const voiceBtn = document.getElementById("voiceBtn");
 voiceBtn.addEventListener("click", () => {
@@ -753,7 +843,8 @@ voiceBtn.addEventListener("click", () => {
 });
 
 document.getElementById("shareBtn").addEventListener("click", async (ev) => {
-  const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 ${proverb[0]}\n${proverb[1]}`;
+  const a=window.__anbu||{};
+  const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 오늘 속담: ${proverb[0]}\n${proverb[1]}\n🌸 오늘 실천: ${practice} ${a.practiceDone?"— 했어요!":""}\n🔍 틀린그림찾기: ${a.findDone?"다 찾았어요! 🎉":`${a.findFound||0}/${a.findTotal||5}곳 찾았어요`}\n${location.href}`;
   try {
     if (navigator.share) { await navigator.share({title: "히나안부 오늘 한마디", text}); }
     else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span><span class="share-line">보내기</span>', 2500); }
