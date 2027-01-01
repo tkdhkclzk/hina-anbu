@@ -115,6 +115,19 @@
     h1 { font-size: 38px; } .big { font-size: 34px; } .text { font-size: 28px; }
     button { font-size: 26px; }
   }
+
+  /* 숨은그림찾기: 한 장 장면 + 아래 물건 목록 */
+  .find-diff { display:flex; gap:12px; margin:14px auto 4px; max-width:520px; }
+  .find-diff button { min-height:72px; font-size:28px; border-radius:2px; background:#fdf8ea; color:#111; border:3px solid #111; }
+  .find-diff button.on { background:#111; color:#f5ead0; }
+  .find-list { list-style:none; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:16px 4px 0; padding:14px 10px; border-top:3px double #111; border-bottom:1px solid #111; }
+  .find-list li { font-size:28px; font-weight:700; padding:6px 16px; border:2px solid #111; border-radius:999px; background:#fdf8ea; }
+  .find-list li.done { color:#c62828; border-color:#c62828; text-decoration:line-through; opacity:.75; }
+  @media (max-width:480px){ .find-list li{font-size:25px;padding:5px 13px;} .find-diff button{font-size:25px;min-height:64px;} }
+  .hidden-el { cursor:pointer; }
+  .hidden-el .hit { fill:transparent; }
+  .hidden-el .marker { fill:none; stroke:#c62828; stroke-width:4.5; opacity:0; pointer-events:none; }
+  .hidden-el.found .marker { opacity:1; }
 </style>
 </head>
 <body>
@@ -156,14 +169,18 @@
     <p class="weather-guide" id="weatherText"></p>
   </section>
 
-  <section class="news" aria-label="오늘의 틀린그림찾기">
-    <div class="label">틀린그림찾기</div>
-    <p class="diff-count" id="findCount">틀린 곳 <strong>5곳</strong></p>
-    <p class="text" id="findText">다른 곳을 눌러 보세요.</p>
-    <div class="diff-wrap">
-      <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findGridLeft"></div></div>
-      <div class="diff-panel"><div class="diff-title">아래 그림</div><div class="scene-box" id="findGridRight"></div></div>
+  <section class="news" aria-label="오늘의 숨은그림찾기">
+    <div class="label">숨은 그림 찾기</div>
+    <p class="diff-count" id="findCount">숨은 그림 <strong>5개</strong></p>
+    <p class="text" id="findText">아래 목록의 물건을 그림 속에서 눌러 보세요.</p>
+    <div class="find-diff" role="group" aria-label="난이도 고르기">
+      <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
+      <button id="findHardBtn" type="button">🔥 어렵게</button>
     </div>
+    <div class="diff-wrap">
+      <div class="diff-panel"><div class="scene-box" id="findScene"></div></div>
+    </div>
+    <ul class="find-list" id="findList" aria-label="찾을 물건 목록"></ul>
     <button id="findRefreshBtn" type="button">🔄 새 그림 보기</button>
     <p id="findMsg" aria-live="polite"></p>
     <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
@@ -395,9 +412,10 @@ async function loadWeather(){
 loadWeather();
 
 
-// 틀린그림찾기: 하나의 장면 그림 두 개(위/아래)를 비교해 다른 곳 5곳 찾기. 매번 랜덤.
+// 숨은그림찾기: 한 장 장면 그림 속에 숨은 물건을 아래 목록을 보고 눌러 찾기. 기본 쉽게, 어렵게 버튼으로 더 작고 많은 물건. 매번 랜덤.
 (function(){
-  const boxL=document.getElementById("findGridLeft"), boxR=document.getElementById("findGridRight");
+  const box=document.getElementById("findScene"), listEl=document.getElementById("findList");
+  const easyBtn=document.getElementById("findEasyBtn"), hardBtn=document.getElementById("findHardBtn");
   const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn"), refreshBtn=document.getElementById("findRefreshBtn");
   const INK="#111", PAPER="#fdf8ea", GRAY="#b9ac8d", LGRAY="#e4d9bd";
   function E(type,x,y,s,alt){
@@ -517,51 +535,101 @@ loadWeather();
   }
   let lastSceneIndex=-1;
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-  function sceneSVG(scene,diffs,side){
-    const FLOATING=["sun","cloud","bird","butterfly","lantern","mountain"];
-    const BASE={house:47,tree:48,pine:52,fence:22,flower:34,boat:42,duck:29,bridge:40,person:52,lighthouse:52,umbrella:44,crab:22,mushroom:30,rabbit:36,deer:50,stall:46,card:42,man:56,woman:58,child:52,grandma:56,grandpa:56,clothesline:38};
+  // 숨은 물건: 장면 그림 속에 섞어 넣는 작은 물건들
+  const HIDDEN=[
+    ["butterfly","나비"],["pencil","연필"],["mushroom","버섯"],["cap","모자"],
+    ["umbrella","우산"],["fish","물고기"],["star","별"],["heart","하트"],
+    ["key","열쇠"],["glasses","안경"],["apple","사과"],["bell","종"],
+    ["book","책"],["cup","컵"]
+  ];
+  function H(type){
+    switch(type){
+      case "butterfly": return E("butterfly",0,0,.62,false);
+      case "mushroom": return E("mushroom",0,4,.62,false);
+      case "umbrella": return E("umbrella",0,6,.6,false);
+      case "pencil": return `<g transform="rotate(38)"><rect x="-6" y="-26" width="12" height="38" fill="#e8c87a" stroke="${INK}" stroke-width="3"/><path d="M-6 12 L0 28 L6 12Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-2.5 21 L0 28 L2.5 21Z" fill="${INK}"/><rect x="-6" y="-32" width="12" height="7" fill="#e8a7b8" stroke="${INK}" stroke-width="3"/></g>`;
+      case "cap": return `<path d="M-24 8 A24 20 0 0 1 24 8Z" fill="#7a9ab0" stroke="${INK}" stroke-width="3"/><path d="M18 8 H42 Q42 16 30 15 H18Z" fill="#5a7a8a" stroke="${INK}" stroke-width="3"/><circle cy="-13" r="4" fill="${INK}"/><path d="M0 -12 V8" stroke="${INK}" stroke-width="2.5"/>`;
+      case "fish": return `<path d="M-30 0 Q-8 -18 16 -6 Q30 0 16 7 Q-8 18 -30 0Z" fill="#a8c4c4" stroke="${INK}" stroke-width="3"/><path d="M-28 0 L-42 -13 V13Z" fill="#7aa8a8" stroke="${INK}" stroke-width="3"/><circle cx="14" cy="-3" r="3" fill="${INK}"/><path d="M2 -9 Q8 0 2 9" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+      case "star": return `<path d="M0 -28 L8 -9 L28 -8 L12 4 L17 24 L0 12 L-17 24 L-12 4 L-28 -8 L-8 -9Z" fill="#f2c14e" stroke="${INK}" stroke-width="3"/>`;
+      case "heart": return `<path d="M0 24 C-34 2 -26 -24 -9 -24 C-2 -24 0 -18 0 -14 C0 -18 2 -24 9 -24 C26 -24 34 2 0 24Z" fill="#d98a8a" stroke="${INK}" stroke-width="3"/>`;
+      case "key": return `<g transform="rotate(-32)"><circle cx="-16" cy="0" r="12" fill="none" stroke="${INK}" stroke-width="5"/><path d="M-4 0 H34 M24 0 V13 M34 0 V17" stroke="${INK}" stroke-width="5" fill="none"/></g>`;
+      case "glasses": return `<circle cx="-17" cy="0" r="14" fill="${PAPER}" fill-opacity=".55" stroke="${INK}" stroke-width="3.5"/><circle cx="17" cy="0" r="14" fill="${PAPER}" fill-opacity=".55" stroke="${INK}" stroke-width="3.5"/><path d="M-3 -4 Q0 -9 3 -4 M-31 -4 L-42 -12 M31 -4 L42 -12" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+      case "apple": return `<path d="M0 -8 C-6 -18 -26 -16 -27 2 C-28 20 -12 30 0 26 C12 30 28 20 27 2 C26 -16 6 -18 0 -8Z" fill="#c96a5a" stroke="${INK}" stroke-width="3"/><path d="M0 -10 Q2 -24 12 -28" fill="none" stroke="${INK}" stroke-width="3.5"/><path d="M4 -22 Q20 -30 24 -16 Q10 -12 4 -22Z" fill="#93a866" stroke="${INK}" stroke-width="2.5"/>`;
+      case "bell": return `<path d="M0 -26 Q20 -20 20 6 L26 16 H-26 L-20 6 Q-20 -20 0 -26Z" fill="#e8c87a" stroke="${INK}" stroke-width="3"/><circle cy="23" r="6" fill="${INK}"/><circle cy="-30" r="5" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>`;
+      case "book": return `<path d="M0 -20 Q-16 -28 -30 -22 V22 Q-16 16 0 24 Q16 16 30 22 V-22 Q16 -28 0 -20Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M0 -20 V24" stroke="${INK}" stroke-width="3"/><path d="M-22 -12 Q-12 -16 -6 -13 M-22 -2 Q-12 -6 -6 -3 M6 -13 Q14 -16 22 -12 M6 -3 Q14 -6 22 -2" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+      case "cup": return `<path d="M-22 -18 H22 L17 24 H-17Z" fill="#a8c4c4" stroke="${INK}" stroke-width="3"/><path d="M22 -10 Q38 -8 34 4 Q30 15 19 13" fill="none" stroke="${INK}" stroke-width="3.5"/><path d="M-10 -30 Q-14 -38 -10 -44 M8 -30 Q4 -38 8 -44" fill="none" stroke="${INK}" stroke-width="3"/>`;
+      default: return "";
+    }
+  }
+  let hardMode=false;
+  function sceneSVG(scene,hidden){
     const order=scene.els.map((e,i)=>i).sort((a,b)=>scene.els[a][2]-scene.els[b][2]);
     const els=order.map(i=>{
       const e=scene.els[i]; const [type,x,y]=e; const s=e[3]*1.1;
-      const alt=side==="bottom"&&diffs.has(i);
-      const r=Math.max(30,42*s);
-      const shadow=FLOATING.includes(type)?"":`<ellipse cx="${x}" cy="${y+(BASE[type]||44)*s}" rx="${38*s}" ry="${7*s}" fill="${INK}" opacity=".14"/>`;
-      return `<g class="scene-el" data-i="${i}" role="button" aria-label="${side==="top"?"위":"아래"} 그림"><circle class="hit" cx="${x}" cy="${y}" r="${r}"/>${shadow}${E(type,x,y,s,alt)}<circle class="marker" cx="${x}" cy="${y}" r="${r-4}"/></g>`;
+      return `<g pointer-events="none">${E(type,x,y,s,false)}</g>`;
     }).join("");
-    // 세로로 길게(400x295) 키워 위·아래 그림을 크게, 빗금 패턴으로 신문 인쇄 질감
-    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="newsHatch${side}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1" opacity=".09"/></pattern><pattern id="newsDots${side}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#111" opacity=".07"/></pattern></defs><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g><rect width="400" height="295" fill="url(#newsHatch${side})" pointer-events="none"/><rect width="400" height="295" fill="url(#newsDots${side})" pointer-events="none"/></svg>`;
+    const hid=hidden.map((h,i)=>{
+      const r=hardMode?27:36;
+      return `<g class="hidden-el" data-i="${i}" role="button" aria-label="숨은 ${h.name}"><circle class="hit" cx="${h.x}" cy="${h.y}" r="${r}"/><g transform="translate(${h.x} ${h.y}) rotate(${h.rot}) scale(${h.s})" opacity="${hardMode?.82:1}">${H(h.type)}</g><circle class="marker" cx="${h.x}" cy="${h.y}" r="${r-3}"/></g>`;
+    }).join("");
+    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="newsHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1" opacity=".09"/></pattern><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#111" opacity=".07"/></pattern></defs><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}${hid}</g><rect width="400" height="295" fill="url(#newsHatch)" pointer-events="none"/><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/></svg>`;
   }
   function startGame(){
     let idx; do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);
     lastSceneIndex=idx; const scene=SCENES[idx];
-    document.getElementById("findCount").innerHTML=`틀린 곳 <strong>5곳</strong>`;
-    document.getElementById("findText").textContent="다른 곳을 눌러 보세요.";
+    const total=hardMode?9:5;
+    document.getElementById("findCount").innerHTML=`숨은 그림 <strong>${total}개</strong>`;
+    document.getElementById("findText").textContent=hardMode?"작고 숨어 있어요. 천천히 살펴보세요.":"아래 목록의 물건을 그림 속에서 눌러 보세요.";
     msg.textContent=""; againBtn.classList.remove("show");
-    const candidates=scene.els.map((e,i)=>e[4]?i:-1).filter(i=>i>=0);
-    const diffs=new Set(shuffle(candidates).slice(0,5));
-    boxL.innerHTML=sceneSVG(scene,diffs,"top");
-    boxR.innerHTML=sceneSVG(scene,diffs,"bottom");
+    // 물건이 한곳에 몰리지 않게 구역을 나눠 배치
+    const zones=[[56,66],[132,52],[208,68],[286,52],[350,78],[68,142],[154,128],[246,140],[336,150],[58,214],[146,222],[232,214],[322,226],[366,202]];
+    const spots=shuffle(zones).slice(0,total);
+    const picks=shuffle(HIDDEN).slice(0,total);
+    const hidden=picks.map((p,i)=>({
+      type:p[0], name:p[1],
+      x:spots[i][0]+Math.round(Math.random()*16-8),
+      y:spots[i][1]+Math.round(Math.random()*14-7),
+      s:hardMode?.55:.95,
+      rot:hardMode?Math.round(Math.random()*50-25):0
+    }));
+    box.innerHTML=sceneSVG(scene,hidden);
+    listEl.innerHTML=hidden.map((h,i)=>`<li data-i="${i}">${h.name}</li>`).join("");
     let found=0; const foundSet=new Set();
-    [boxL,boxR].forEach(box=>{
-      box.querySelectorAll(".scene-el").forEach(g=>{
-        g.addEventListener("click",()=>{
-          const i=+g.dataset.i;
-          if(foundSet.has(i)) return;
-          if(diffs.has(i)){
-            foundSet.add(i); found++;
-            boxL.querySelector(`[data-i="${i}"]`).classList.add("found");
-            boxR.querySelector(`[data-i="${i}"]`).classList.add("found");
-            document.getElementById("findCount").innerHTML=found>=5?`틀린 곳 <strong>5곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>5곳</strong> · ${found}곳 찾음`;
-            if(found>=5){msg.textContent="🎉 다 찾았어요!";againBtn.classList.add("show");}
-            else msg.textContent=`${5-found}곳 남았어요.`;
-          }else{
-            g.classList.add("wrong"); msg.textContent="다시 비교해 보세요.";
-            setTimeout(()=>g.classList.remove("wrong"),900);
-          }
-        });
+    box.querySelectorAll(".hidden-el").forEach(g=>{
+      g.addEventListener("click",()=>{
+        const i=+g.dataset.i;
+        if(foundSet.has(i)) return;
+        foundSet.add(i); found++;
+        g.classList.add("found");
+        const li=listEl.querySelector(`[data-i="${i}"]`);
+        li.classList.add("done"); li.textContent="✓ "+hidden[i].name;
+        document.getElementById("findCount").innerHTML=found>=total?`숨은 그림 <strong>${total}개</strong> · 다 찾았어요!`:`숨은 그림 <strong>${total}개</strong> · ${found}개 찾음`;
+        if(found>=total){msg.textContent="🎉 다 찾았어요!";againBtn.classList.add("show");}
+        else msg.textContent=`${hidden[i].name} 찾았어요! ${total-found}개 남았어요.`;
       });
     });
+    // 엉뚱한 곳을 누르면 그 자리에 잠깐 표시
+    const svg=box.querySelector("svg");
+    svg.addEventListener("click",ev=>{
+      if(ev.target.closest(".hidden-el")) return;
+      const r=svg.getBoundingClientRect();
+      const x=(ev.clientX-r.left)/r.width*400, y=(ev.clientY-r.top)/r.height*295;
+      const mark=document.createElementNS("http://www.w3.org/2000/svg","g");
+      mark.setAttribute("pointer-events","none");
+      mark.innerHTML=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#111" stroke-width="3.5" opacity=".65"/><path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="#111" stroke-width="3.5" opacity=".65"/>`;
+      svg.appendChild(mark);
+      msg.textContent="거긴 아니에요. 목록을 보고 다시 찾아보세요.";
+      setTimeout(()=>mark.remove(),900);
+    });
   }
+  function setMode(hard){
+    hardMode=hard;
+    easyBtn.classList.toggle("on",!hard);
+    hardBtn.classList.toggle("on",hard);
+    startGame();
+  }
+  easyBtn.addEventListener("click",()=>setMode(false));
+  hardBtn.addEventListener("click",()=>setMode(true));
   refreshBtn.addEventListener("click",startGame);
   againBtn.addEventListener("click",startGame);
   startGame();
