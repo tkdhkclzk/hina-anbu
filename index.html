@@ -53,12 +53,19 @@
     flex: 1; max-width: 340px; padding: 12px 8px; line-height: 1.3;
   }
   #voiceBtn { background: #8a4b00; color: #ffffff; border: 3px solid #8a4b00; }
-  #shareBtn { background: #ffffff; color: #8a4b00; border: 3px solid #8a4b00; text-align: center; }
-  /* 모바일: 가족에게 / 보내기 두 줄 모두 가운데, PC 넓은 화면: 한 줄 */
-  #shareBtn .share-line { display: block; width: 100%; text-align: center; }
+  #shareBtn {
+    background: #ffffff; color: #8a4b00; border: 3px solid #8a4b00;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  /* 모바일: 가족에게 / 보내기 두 줄 모두 버튼 정가운데, PC 넓은 화면: 한 줄 */
+  #shareBtn .share-line {
+    display: block; width: 100%; margin: 0 auto;
+    text-align: center; align-self: center;
+  }
   @media (min-width: 481px) {
-    #shareBtn { max-width: 400px; white-space: nowrap; }
-    #shareBtn .share-line { display: inline; }
+    #shareBtn { max-width: 400px; white-space: nowrap; flex-direction: row; gap: 0.35em; }
+    #shareBtn .share-line { display: inline; width: auto; margin: 0; }
   }
   button:focus-visible { outline: 5px solid #1a73e8; outline-offset: 3px; }
   /* 옛날 신문 숨은그림찾기 느낌 */
@@ -158,7 +165,7 @@
 
 <div class="actions">
   <button id="voiceBtn" type="button">🔊 읽어주기</button>
-  <button id="shareBtn" type="button"><span class="share-line">💌 가족에게</span> <span class="share-line">보내기</span></button>
+  <button id="shareBtn" type="button"><span class="share-line">💌 가족에게</span><span class="share-line">보내기</span></button>
 </div>
 
 <script>
@@ -413,6 +420,12 @@ loadWeather();
       case "deer": return `<g ${tr}><ellipse cx="-4" cy="8" rx="34" ry="20" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M24 -2 L38 -26" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><ellipse cx="44" cy="-30" rx="15" ry="11" fill="${f2}" stroke="${INK}" stroke-width="3"/><path d="M38 -40 L30 -58 M30 -50 L20 -54 M46 -41 L48 -60 M48 -51 L58 -56" stroke="${INK}" stroke-width="3" fill="none"/><path d="M-24 24 V50 M18 24 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<circle cx="-16" cy="2" r="4" fill="${PAPER}"/><circle cx="4" cy="12" r="4" fill="${PAPER}"/><circle cx="-2" cy="-6" r="3.5" fill="${PAPER}"/>`:""}</g>`;
       case "stall": return `<g ${tr}><rect x="-46" y="-2" width="92" height="48" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-56 -2 L-44 -34 H44 L56 -2Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-36 -32 L-28 -4 M-12 -33 L-9 -4 M12 -33 L9 -4 M36 -32 L28 -4" stroke="${INK}" stroke-width="3"/>`:""}<circle cx="-26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="22" r="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><circle cx="26" cy="22" r="10" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/></g>`;
       case "card": return `<g ${tr}><rect x="-26" y="-42" width="52" height="84" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cy="-14" r="16" fill="${LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-26 26 Q0 8 26 26 V42 H-26Z" fill="${GRAY}"/>`:`<path d="M0 30 V-2 M0 14 Q-16 8 -18 -4 Q-4 -4 0 8" fill="none" stroke="${INK}" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<ellipse cx="${12*Math.cos(a*Math.PI/180)}" cy="${-16+12*Math.sin(a*Math.PI/180)}" rx="9" ry="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`).join("")}<circle cy="-16" r="6" fill="${INK}"/>`}</g>`;
+      case "man": return `<g ${tr}><circle cy="-42" r="15" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-20 -48 H20 L14 -60 H-14Z" fill="${INK}"/><rect x="-20" y="-50" width="40" height="5" fill="${INK}"/>`:`<path d="M-15 -50 Q0 -62 15 -50" fill="none" stroke="${INK}" stroke-width="5"/>`}<path d="M-17 -26 H17 L20 24 H-20Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M0 -26 L-6 -14 H6Z M0 -14 L-5 12 H5Z" fill="${INK}"/>`:`<path d="M-8 -26 L0 -12 L8 -26" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="0" r="3" fill="${INK}"/><circle cx="0" cy="13" r="3" fill="${INK}"/>`}<path d="M-17 -16 L-32 12 M17 -16 L32 12" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-11 24 V54 M11 24 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "woman": return `<g ${tr}><circle cy="-44" r="15" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<ellipse cx="0" cy="-56" rx="27" ry="7" fill="${INK}"/><path d="M-14 -56 A14 12 0 0 1 14 -56Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-16 -46 Q-18 -64 0 -62 Q18 -64 16 -46 L20 -24 Q8 -32 0 -28 Q-8 -32 -20 -24Z" fill="${INK}"/>`}<path d="M-13 -28 H13 L30 38 H-30Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="-12" cy="2" r="4.5" fill="${INK}"/><circle cx="10" cy="12" r="4.5" fill="${INK}"/><circle cx="-4" cy="26" r="4.5" fill="${INK}"/><circle cx="16" cy="-8" r="4" fill="${INK}"/>`:`<path d="M-22 22 H22" stroke="${INK}" stroke-width="3"/>`}<path d="M-13 -18 L-29 8 M13 -18 L29 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${alt?`<rect x="24" y="6" width="20" height="24" rx="3" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M29 6 Q34 -6 39 6" fill="none" stroke="${INK}" stroke-width="2.5"/>`:""}<path d="M-10 38 V56 M10 38 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-17 58 H-3 M3 58 H17" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "child": return `<g ${tr}><circle cy="-34" r="14" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-15 -40 A15 13 0 0 1 15 -40 L30 -36 H-15Z" fill="${INK}"/>`:`<path d="M-14 -42 Q0 -54 14 -42" fill="none" stroke="${INK}" stroke-width="5"/>`}<rect x="-16" y="-19" width="32" height="34" rx="5" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-16 -6 H16 M-16 5 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="-2" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-16 -10 L-30 8 M16 -10 L30 8" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-14 15 H14 L16 32 H3 V22 H-3 V32 H-16Z" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="3"/><path d="M-9 32 V50 M9 32 V50" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 52 H-2 M2 52 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "grandma": return `<g ${tr}><circle cy="-44" r="15" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<circle cx="0" cy="-62" r="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><path d="M-15 -48 Q0 -60 15 -48" fill="none" stroke="${INK}" stroke-width="4"/>`:`<path d="M-17 -42 Q0 -64 17 -42 L21 -30 Q0 -40 -21 -30Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-15 -28 H15 L18 2 H-18Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-15 -28 L0 -8 L15 -28 L15 -16 L0 2 L-15 -16Z" fill="${GRAY}" stroke="${INK}" stroke-width="2.5"/>`:`<circle cx="0" cy="-14" r="3" fill="${INK}"/><circle cx="0" cy="-3" r="3" fill="${INK}"/>`}<path d="M-18 2 H18 L28 46 H-28Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-24 30 H24" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-15 -18 L-30 10 M15 -18 L30 10" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-16 56 H-2 M2 56 H16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "grandpa": return `<g ${tr}><circle cy="-44" r="15" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-21 -50 H21 L15 -62 H-15Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/><circle cx="-7" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="8" cy="-43" r="6" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M-1 -43 H2" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M-15 -52 Q0 -60 15 -52" fill="none" stroke="${INK}" stroke-width="4"/><path d="M-8 -32 Q0 -26 8 -32" fill="none" stroke="${INK}" stroke-width="3"/>`}<path d="M-17 -27 H17 L19 26 H-19Z" fill="${f2}" stroke="${INK}" stroke-width="3"/>${alt?`<path d="M-17 -27 L0 -6 L17 -27 V26 H-17Z" fill="none" stroke="${INK}" stroke-width="2.5"/>`:`<rect x="-12" y="8" width="10" height="10" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>`}<path d="M-17 -16 L-31 12 M17 -16 L30 8" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>${alt?`<path d="M34 2 V56" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M34 2 Q46 -4 44 8" fill="none" stroke="${INK}" stroke-width="4"/>`:""}<path d="M-11 26 V54 M11 26 V54" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 56 H-4 M4 56 H18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`;
+      case "clothesline": return `<g ${tr}><path d="M-92 -18 Q0 2 92 -18" fill="none" stroke="${INK}" stroke-width="3"/><g transform="translate(-58 -12)"><path d="M-16 -6 L-24 4 L-16 10 V34 H16 V10 L24 4 L16 -6 Q0 2 -16 -6Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>${alt?`<path d="M-16 12 H16 M-16 22 H16" stroke="${INK}" stroke-width="4"/>`:`<circle cx="0" cy="16" r="7" fill="${LGRAY}" stroke="${INK}" stroke-width="2.5"/>`}</g><g transform="translate(0 -8)"><path d="M-14 -6 H14 L24 36 H-24Z" fill="${f2}" stroke="${INK}" stroke-width="2.5"/>${alt?`<circle cx="-7" cy="14" r="4" fill="${INK}"/><circle cx="8" cy="24" r="4" fill="${INK}"/>`:`<path d="M-18 24 H18" stroke="${INK}" stroke-width="3"/>`}</g><g transform="translate(58 -12)"><rect x="-17" y="-6" width="34" height="24" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/><path d="M-17 18 L-13 38 H-3 L0 24 L3 38 H13 L17 18" fill="${alt?INK:LGRAY}" stroke="${INK}" stroke-width="2.5"/></g></g>`;
       default: return "";
     }
   }
@@ -441,7 +454,11 @@ loadWeather();
     {name:"달밤 화투 그림", ground:"hill", els:[
       ["sun",56,46,.9,1],["cloud",250,42,.9,1],["pine",352,142,1,1],["tree",84,148,.9,1],
       ["card",172,178,.95,1],["card",244,188,.8,0],["deer",306,208,.8,1],["lantern",128,96,.75,1],
-      ["butterfly",220,76,.75,1],["flower",52,222,.8,1],["flower",150,228,.75,1]]}
+      ["butterfly",220,76,.75,1],["flower",52,222,.8,1],["flower",150,228,.75,1]]},
+    {name:"사람들 옷차림", ground:"flat", els:[
+      ["sun",48,42,.8,1],["cloud",332,40,.85,1],["bird",158,48,.75,1],["clothesline",200,104,1,1],
+      ["grandpa",64,184,.82,1],["woman",136,184,.82,1],["child",202,194,.78,1],["man",268,184,.82,1],
+      ["grandma",338,184,.82,1],["flower",30,230,.72,1],["flower",374,230,.72,1]]}
   ];
   function ground(kind){
     // 하늘: 신문 삽화풍 가는 빗금
@@ -468,7 +485,7 @@ loadWeather();
   function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function sceneSVG(scene,diffs,side){
     const FLOATING=["sun","cloud","bird","butterfly","lantern","mountain"];
-    const BASE={house:47,tree:48,pine:52,fence:22,flower:34,boat:42,duck:29,bridge:40,person:52,lighthouse:52,umbrella:44,crab:22,mushroom:30,rabbit:36,deer:50,stall:46,card:42};
+    const BASE={house:47,tree:48,pine:52,fence:22,flower:34,boat:42,duck:29,bridge:40,person:52,lighthouse:52,umbrella:44,crab:22,mushroom:30,rabbit:36,deer:50,stall:46,card:42,man:56,woman:58,child:52,grandma:56,grandpa:56,clothesline:38};
     const order=scene.els.map((e,i)=>i).sort((a,b)=>scene.els[a][2]-scene.els[b][2]);
     const els=order.map(i=>{
       const e=scene.els[i]; const [type,x,y,s]=e;
@@ -534,7 +551,7 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
   const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 ${proverb[0]}\n${proverb[1]}`;
   try {
     if (navigator.share) { await navigator.share({title: "히나안부 오늘 한마디", text}); }
-    else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span> <span class="share-line">보내기</span>', 2500); }
+    else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span><span class="share-line">보내기</span>', 2500); }
   } catch (e) {}
 });
 </script>
