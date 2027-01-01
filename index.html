@@ -65,6 +65,11 @@
     display: block; width: 100%; margin: 0 auto;
     text-align: center; align-self: center;
   }
+  @media (max-width: 480px) {
+    /* 첫 줄 이모지 너비만큼 둘째 줄을 오른쪽으로 밀어
+       '보내기'가 이모지를 뺀 '가족에게' 글자 한가운데 아래 오게 한다 */
+    #shareBtn .share-line:last-child { padding-left: 1.4em; }
+  }
   @media (min-width: 481px) {
     #shareBtn { max-width: 400px; white-space: nowrap; flex-direction: row; gap: 0.35em; }
     #shareBtn .share-line { display: inline; width: auto; margin: 0; }
