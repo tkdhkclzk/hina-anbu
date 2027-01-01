@@ -238,7 +238,7 @@
     <button id="findStartBtn" type="button" style="width:100%;background:#c62828;color:#fff;border:0;border-radius:16px;padding:20px;font-size:28px;font-weight:900;cursor:pointer">▶️ 틀린그림찾기 시작하기</button>
     <div class="diff-wrap" id="diffWrap" style="display:none">
       <div class="diff-panel"><div class="diff-title">위 그림</div><div class="scene-box" id="findSceneTop"></div></div>
-      <div class="diff-panel"><div class="diff-title">아래 그림 <span id="findCountSide" style="color:#c62828"></span></div><div class="scene-box" id="findSceneBottom"></div></div>
+      <div class="diff-panel"><div class="diff-title">아래 그림 <span id="findCountSide" style="color:#c62828"></span> <button id="findNewTitleBtn" type="button" style="display:none;background:#2e7d32;color:#fff;border:0;border-radius:12px;padding:8px 14px;font-size:22px;font-weight:900;cursor:pointer;vertical-align:middle">🔄 새 그림</button></div><div class="scene-box" id="findSceneBottom"></div></div>
     </div>
     <div class="find-diff" role="group" aria-label="쉽게, 어렵게, 새 그림 고르기">
       <button id="findEasyBtn" type="button" class="on">😊 쉽게</button>
@@ -665,7 +665,7 @@ try {
     const total=hardMode?7:3;
     document.getElementById("findCount").innerHTML=`틀린 곳 <strong>${total}곳</strong>`;var side=document.getElementById("findCountSide");if(side)side.textContent=`· 틀린 곳 ${total}곳`;
     document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 천천히 살펴보세요.":"위·아래 그림에서 다른 곳을 눌러 보세요.";
-    msg.textContent=""; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";
+    msg.textContent=""; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";var tb2=document.getElementById("findNewTitleBtn");if(tb2)tb2.style.display="none";
     // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
     const candidates=[];
     scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
@@ -717,8 +717,8 @@ try {
           foundSet.add(best); found++;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
-          document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;var side2=document.getElementById("findCountSide");if(side2)side2.textContent=found>=total?"· 다 찾았어요! 🎉":`· 틀린 곳 ${total}곳 중 ${found}곳 찾음`;
-          if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
+          document.getElementById("findCount").innerHTML=found>=total?`틀린 곳 <strong>${total}곳</strong> · 다 찾았어요!`:`틀린 곳 <strong>${total}곳</strong> · ${found}곳 찾음`;var side2=document.getElementById("findCountSide");if(side2)side2.textContent=found>=total?"· 다 찾았어요! 🎉":`· 틀린 곳 ${total-found}곳`;
+          if(found>=total){msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";var tb=document.getElementById("findNewTitleBtn");if(tb)tb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
           return;
         }
@@ -742,6 +742,7 @@ try {
   refreshBtn.addEventListener("click",()=>startGame(false));
   againBtn.addEventListener("click",()=>startGame(false));
   document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false));
+  document.getElementById("findNewTitleBtn").addEventListener("click",()=>startGame(false));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
     const target=currentDiff.find(d=>!currentFound.has(d.key));
