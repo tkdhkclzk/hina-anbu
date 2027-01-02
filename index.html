@@ -546,23 +546,23 @@ const HIDDEN_IMG_ITEMS=[
     {a:"diff1a.jpg",b:"diff1b.jpg",diffs:[ // 시골 마을: 해→달, 닭 한 마리 없음, 소나무 사과, 지붕 빨강, 항아리 추가
       {key:"sun",pts:[[880,120]],mask:[888,130,60,105]},{key:"chicken",pts:[[495,840]],mask:[495,864,55,75]},
       {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]],masks:[[675,129,35,40],[756,243,35,40],[593,351,35,40],[806,392,35,40]]},
-      {key:"roof",pts:[[185,440]],mask:[209,452,215,80]},{key:"jar",pts:[[945,630]],mask:[863,666,145,80]}],extras:[{key:"x-cloud",src:[295,105,75,45],dst:[285,260]},{key:"x-chicken",src:[495,860,50,65],dst:[385,870]}]},
+      {key:"roof",pts:[[185,440]],mask:[209,452,215,80]},{key:"jar",pts:[[945,630]],mask:[863,666,145,80]}],extras:[{key:"x-cloud",src:[295,105,75,45],dst:[285,180]},{key:"x-chicken",src:[495,860,50,65],dst:[255,900]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
       {key:"sun",pts:[[118,112]],mask:[125,105,75,95]},{key:"duck",pts:[[234,736]],mask:[235,740,60,55]},
       // 돛 전체와 양쪽 그림의 배 몸통 어디를 눌러도 맞은 것으로 친다.
       {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]],mask:[634,710,65,130]},{key:"cloud",pts:[[414,363]],mask:[414,363,60,40]},
-      {key:"fish",pts:[[371,903]],mask:[371,904,45,35]}],extras:[{key:"x-duck",src:[330,775,65,60],dst:[180,860]},{key:"x-cloud",src:[415,365,60,40],dst:[760,285]}]},
+      {key:"fish",pts:[[371,903]],mask:[371,904,45,35]}],extras:[{key:"x-duck",src:[350,780,45,48],dst:[180,860]},{key:"x-cloud",src:[415,365,60,40],dst:[760,285]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
       {key:"sun",pts:[[775,115]],mask:[773,108,75,80]},{key:"cat",pts:[[840,800]],mask:[827,839,95,120]},
       {key:"parasol",pts:[[360,235]],mask:[360,262,285,108]},{key:"watermelon",pts:[[215,475],[270,460]],mask:[263,504,105,65]},
-      {key:"cloud",pts:[[875,240]],mask:[880,253,115,60]}],extras:[{key:"x-cloud",src:[185,105,105,68],dst:[600,105]},{key:"x-cloud2",src:[880,265,115,60],dst:[400,75]}]},
+      {key:"cloud",pts:[[875,240]],mask:[880,253,115,60]}],extras:[{key:"x-cat",src:[840,815,55,75],dst:[735,855]},{key:"x-cloud2",src:[880,253,100,48],dst:[400,75]}]},
     {a:"diff4a.jpg",b:"diff4b.jpg",diffs:[ // 바닷가: 해→달, 갈매기 한 마리 없음, 등대 줄무늬 파랑, 배 빨강, 조개 추가
       {key:"sun",pts:[[105,105]],mask:[120,110,80,85]},{key:"gull",pts:[[745,255]],mask:[755,277,60,35]},
       {key:"lighthouse",pts:[[900,425]],mask:[900,440,45,70]},{key:"boat",pts:[[385,600]],mask:[409,642,65,35]},
-      {key:"shell",pts:[[600,885]],mask:[619,925,60,60]}],extras:[{key:"x-gull",src:[675,105,85,35],dst:[480,235]},{key:"x-shell",src:[460,895,65,60],dst:[170,860]}]},
+      {key:"shell",pts:[[600,885]],mask:[619,925,60,60]}],extras:[{key:"x-gull",src:[675,105,85,35],dst:[480,235]},{key:"x-gull2",src:[745,255,45,25],dst:[545,335]}]},
     {a:"diff5a.jpg",b:"diff5b.jpg",diffs:[ // 기존 초안 쌍(3곳): 해→달, 닭 한 마리 없음, 소나무 사과
       {key:"sun",pts:[[75,100]],mask:[85,108,70,85]},{key:"chicken",pts:[[790,790]],mask:[790,814,60,85]},
-      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[201,195,40,45],[403,190,40,45],[85,337,40,45]]}],extras:[{key:"x-cloud",src:[230,70,70,40],dst:[720,105]},{key:"x-flower",src:[340,875,60,85],dst:[820,875]}]}
+      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[201,195,40,45],[403,190,40,45],[85,337,40,45]]}],extras:[{key:"x-cloud",src:[232,70,48,24],dst:[720,105]},{key:"x-cloud2",src:[558,80,48,32],dst:[870,165]}]}
   ];
   let currentPairId=null;
   // 당일에 나온 그림 쌍은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
@@ -631,11 +631,11 @@ const HIDDEN_IMG_ITEMS=[
       const fid="pblur"+opts.uid+"_"+i, mid="pmsk"+opts.uid+"_"+i;
       const shapes=rects.map(m=>{
         const cx=fx(m[0]);
-        const x=(cx-m[2]-12)/1000*400, y=(m[1]-m[3]-16)/1000*295;
-        const w=(m[2]+12)*2/1000*400, h=(m[3]+16)*2/1000*295;
+        const x=(cx-m[2]-30)/1000*400, y=(m[1]-m[3]-36)/1000*295;
+        const w=(m[2]+30)*2/1000*400, h=(m[3]+36)*2/1000*295;
         return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="7" fill="#fff"/>`;
       }).join("");
-      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>`+
+      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>`+
         `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><g filter="url(#${fid})">${shapes}</g></mask>`;
       // mask를 뒤집힌 image에 직접 걸면 덮개 위치까지 같이 뒤집혀 반대쪽에 붙는다.
       // 그래서 mask는 뒤집지 않는 g에 걸고, 안쪽 image만 뒤집는다.
@@ -645,8 +645,8 @@ const HIDDEN_IMG_ITEMS=[
     const extraSvg=(opts.extras||[]).map((o,i)=>{
       const [scx,scy,srx,sry]=o.src, [dx,dy]=o.dst;
       const fid="xblur"+opts.uid+"_"+i, mid="xmsk"+opts.uid+"_"+i;
-      const ecx=fx(dx)/1000*400, ecy=dy/1000*295, erx=srx/1000*400, ery=sry/1000*295;
-      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`+
+      const ecx=fx(dx)/1000*400, ecy=dy/1000*295, erx=(srx+24)/1000*400, ery=(sry+20)/1000*295;
+      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>`+
         `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><ellipse cx="${ecx.toFixed(1)}" cy="${ecy.toFixed(1)}" rx="${erx.toFixed(1)}" ry="${ery.toFixed(1)}" fill="#fff" filter="url(#${fid})"/></mask>`;
       const tx=flip?(fx(dx)+scx)/1000*400:(dx-scx)/1000*400, ty=(dy-scy)/1000*295;
       const tr=`translate(${tx.toFixed(1)} ${ty.toFixed(1)})${flip?" scale(-1 1)":""}`;
