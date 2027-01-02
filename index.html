@@ -498,19 +498,19 @@ try {
 
 
 
-// 틀린그림찾기: 사람이 그린 만화 그림체(진한 외곽선·표정·한복·갓, 사람 중심) 장면을 위·아래 두 장으로 보여주고 다른 곳을 눌러 찾기. 기본 쉽게(3곳), 어렵게 버튼(7곳). 매번 랜덤.
+// 틀린그림찾기: 크고 단순한 그림, 또렷한 검은 윤곽선에 연하고 밝은 컬러(어르신용 쉬운 그림체). 요소 조합으로 100가지가 넘는 그림이 랜덤으로 나오고, 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않는다. 기본 쉽게(3곳), 어렵게 버튼(7곳).
 (function(){
   const boxTop=document.getElementById("findSceneTop"), boxBottom=document.getElementById("findSceneBottom");
   const easyBtn=document.getElementById("findEasyBtn"), hardBtn=document.getElementById("findHardBtn");
   const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn"), refreshBtn=document.getElementById("findRefreshBtn");
-  const INK="#40362c", PAPER="#fdf8ea", GRAY="#b9ac8d", LGRAY="#e4d9bd";
+  const INK="#241a12", PAPER="#fffaf0", GRAY="#b9ac8d", LGRAY="#e4d9bd";
   function E(type,x,y,s,alt){
     const tr=`transform="translate(${x} ${y}) scale(${s})"`;
     const A=part=>!!alt&&(alt===true||alt.has(part));
     const isMain=A("main"); // 부분 목록이 없는 요소의 틀린 곳. 빈 Set(아래 그림이지만 안 뽑힌 요소)은 차이 없음
     const f=isMain?INK:PAPER, f2=isMain?GRAY:LGRAY;
     const BIG=(typeof hardMode==="undefined"||!hardMode); // 쉽게 모드: 작은 차이를 더 크게
-    const LEAF=isMain?"#6f9a5c":"#7fae6b", PINE=isMain?"#5c8a5e":"#6f9a72", ROOF="#9c5a2e", SKIN="#ffd9ae";
+    const LEAF=isMain?"#5da854":"#8fce6e", PINE=isMain?"#4c9a5f":"#69b978", ROOF="#c96f4a", SKIN="#ffd9ae";
     // 만화 표정: 눈썹·눈·코·입·볼터치 (사진처럼 사람 얼굴이 살아 있게)
     const FACE=cy=>`<ellipse cx="-10" cy="${cy+6}" rx="4.2" ry="2.7" fill="#ff9d8a" opacity=".8"/><ellipse cx="11" cy="${cy+6}" rx="4.2" ry="2.7" fill="#ff9d8a" opacity=".8"/><path d="M-9 ${cy-7} Q-5 ${cy-10} -1 ${cy-7} M3 ${cy-7} Q7 ${cy-10} 11 ${cy-7}" fill="none" stroke="${INK}" stroke-width="2.4"/><circle cx="-5" cy="${cy-1}" r="1.9" fill="${INK}"/><circle cx="6" cy="${cy-1}" r="1.9" fill="${INK}"/><path d="M1 ${cy+1} Q3.5 ${cy+5} 0 ${cy+7}" fill="none" stroke="${INK}" stroke-width="2.1"/><path d="M-5 ${cy+10} Q1 ${cy+15.5} 7 ${cy+9}" fill="none" stroke="${INK}" stroke-width="2.6"/>`;
     // 한복: 흰 동정 + 보라 고름 리본
@@ -552,103 +552,85 @@ try {
       default: return "";
     }
   }
-  // 장면: 배경(ground) + 자연스럽게 배치된 요소들. mut=true 인 요소가 틀린 부분 후보.
-  const SCENES=[
-    {name:"시골집 풍경", ground:"hill", els:[
-      ["sun",48,44,.8,1],["cloud",205,38,.85,1],["bird",315,52,.75,1],["mountain",345,105,.8,1],
-      ["house",175,130,.95,1],["tree",68,140,.8,1],["fence",120,205,.85,1],
-      ["woman",255,192,.8,1],["grandpa",335,192,.78,1],["flower",42,218,.7,1],["flower",215,216,.65,0]]},
-    {name:"강가 풍경", ground:"river", els:[
-      ["sun",48,42,.8,1],["cloud",185,38,.85,1],["bird",320,50,.75,1],["mountain",350,100,.75,1],
-      ["bridge",225,112,1,1],["tree",42,138,.72,1],["boat",118,202,.88,1],["duck",285,208,.8,1],
-      ["man",360,178,.72,1],["flower",45,216,.65,1],["flower",205,218,.6,0]]},
-    {name:"바닷가 풍경", ground:"sea", els:[
-      ["sun",350,42,.8,1],["cloud",120,40,.9,1],["bird",235,54,.75,1],["lighthouse",52,132,.9,1],
-      ["boat",215,158,.9,1],["umbrella",120,205,.75,1],["grandma",285,195,.8,1],["man",355,192,.8,1],
-      ["crab",195,230,.6,1],["flower",45,218,.65,1]]},
-    {name:"숲속 풍경", ground:"hill", els:[
-      ["sun",50,42,.78,1],["cloud",320,40,.82,1],["bird",180,52,.72,1],["pine",52,138,.9,1],["pine",350,138,.9,1],
-      ["tree",200,118,.85,1],["mushroom",88,218,.72,1],["rabbit",295,214,.8,1],["woman",135,198,.75,1],
-      ["grandpa",240,198,.75,1],["butterfly",285,92,.7,1],["flower",205,220,.62,1]]},
-    {name:"장터 사람들", ground:"flat", els:[
-      ["sun",48,42,.78,1],["cloud",335,40,.82,1],["bird",185,50,.72,1],["lantern",185,96,.72,1],
-      ["stall",100,180,.88,1],["stall",310,180,.88,1],["grandpa",172,202,.7,1],["child",238,206,.68,1],
-      ["butterfly",150,92,.65,1],["flower",205,222,.6,1]]},
-    {name:"달밤 화투 그림", ground:"hill", els:[
-      ["sun",54,44,.85,1],["cloud",245,40,.88,1],["pine",355,140,.92,1],["tree",62,142,.82,1],
-      ["lantern",140,92,.72,1],["card",185,185,.9,1],["deer",285,208,.72,1],["grandpa",118,200,.72,1],
-      ["man",235,196,.72,1],["flower",45,218,.65,1],["butterfly",215,78,.68,1]]},
-    {name:"사람들 옷차림", ground:"flat", els:[
-      ["sun",46,40,.75,1],["cloud",340,38,.8,1],["bird",160,46,.7,1],["clothesline",200,98,.95,1],
-      ["grandpa",58,192,.78,1],["woman",132,192,.78,1],["child",202,200,.72,1],["man",272,192,.78,1],
-      ["grandma",342,192,.78,1],["flower",20,224,.55,1],["flower",382,224,.55,1]]},
-    {name:"가을 산길", ground:"hill", els:[
-      ["sun",48,42,.8,1],["cloud",300,40,.85,1],["bird",170,54,.72,1],["mountain",120,108,.85,1],
-      ["pine",330,136,.95,1],["tree",235,130,.85,1],["deer",110,205,.78,1],["mushroom",195,218,.78,1],
-      ["grandma",285,198,.75,1],["flower",45,218,.65,1],["butterfly",185,72,.65,1]]},
-    {name:"꽃 정원", ground:"hill", els:[
-      ["sun",345,42,.8,1],["cloud",110,40,.88,1],["bird",215,52,.72,1],["tree",55,138,.85,1],
-      ["house",320,128,.85,1],["fence",180,200,.9,1],["woman",255,196,.75,1],["rabbit",105,212,.8,1],
-      ["flower",160,222,.62,1],["flower",300,224,.6,1],["butterfly",200,100,.7,1],["mushroom",45,224,.68,1]]},
-    {name:"항구 풍경", ground:"sea", els:[
-      ["sun",52,42,.8,1],["cloud",215,38,.85,1],["bird",330,54,.72,1],["lighthouse",350,130,.9,1],
-      ["boat",150,165,.95,1],["boat",285,190,.7,1],["man",70,198,.78,1],["grandma",225,202,.72,1],
-      ["crab",120,232,.62,1],["flower",370,220,.6,1]]},
-    {name:"야시장 풍경", ground:"flat", els:[
-      ["sun",48,42,.8,1],["cloud",330,40,.82,1],["bird",190,48,.7,1],["lantern",120,92,.75,1],["lantern",285,92,.75,1],
-      ["stall",95,185,.82,1],["stall",315,185,.82,1],["child",165,208,.62,1],["woman",208,196,.75,1],
-      ["man",252,202,.68,1]]},
-    {name:"연못 풍경", ground:"river", els:[
-      ["sun",345,42,.8,1],["cloud",115,40,.88,1],["bird",230,52,.72,1],["bridge",110,118,.9,1],
-      ["tree",330,132,.75,1],["duck",215,210,.85,1],["boat",105,205,.8,1],["woman",278,200,.72,1],
-      ["flower",45,220,.62,1],["flower",360,220,.62,1],["mushroom",160,226,.6,1]]}
+  // 장면 조합: 배경 4종 x 자리별 요소 선택을 섞어 100가지가 넘는 그림을 만든다.
+  // 자리: 하늘 왼쪽 / 하늘 오른쪽 / 뒤 왼쪽 / 가운데 / 뒤 오른쪽 / 앞 왼쪽 / 앞 오른쪽 / 앞 가운데
+  // 각 조합마다 고유 번호(0부터)가 있고, 당일에 나온 번호는 저장해 그날 다시 뽑지 않는다.
+  const SLOT_POS=[[52,44,.85],[332,44,.82],[72,134,.85],[200,128,.95],[332,134,.85],[86,198,.82],[318,198,.82],[202,220,.7]];
+  const TEMPLATES=[
+    {ground:"hill", slots:[
+      ["sun","cloud"],["bird","cloud"],["tree","pine","mountain"],["house","tree","stall"],
+      ["pine","tree","house"],["rabbit","woman","grandma"],["man","grandpa","deer"],
+      ["flower","mushroom","lantern","butterfly"]]},
+    {ground:"river", slots:[
+      ["sun","cloud"],["bird","cloud"],["tree","pine","bridge"],["bridge","house","tree"],
+      ["pine","tree","house"],["duck","boat","woman"],["man","grandpa","duck"],
+      ["flower","mushroom","lantern"]]},
+    {ground:"sea", slots:[
+      ["sun","cloud"],["bird","cloud"],["lighthouse","tree","pine"],["boat","house","tree"],
+      ["tree","pine","lighthouse"],["crab","umbrella","grandma"],["man","woman","child"],
+      ["flower","mushroom","lantern"]]},
+    {ground:"flat", slots:[
+      ["sun","cloud"],["bird","cloud"],["stall","tree","lantern"],["clothesline","stall","house"],
+      ["lantern","stall","tree"],["woman","grandma","child"],["man","grandpa","woman"],
+      ["flower","mushroom","butterfly"]]}
   ];
+  // 자리별 크기 보정: 큰 요소는 조금 줄이고 작은 요소는 키운다
+  const TYPE_SCALE={bridge:.92,boat:.92,clothesline:.92,stall:.9,house:.95,mountain:.85,duck:.9,crab:.85,umbrella:.85,deer:.85,rabbit:.9};
+  const TEMPLATE_SIZES=TEMPLATES.map(t=>t.slots.reduce((n,opts)=>n*opts.length,1));
+  const TOTAL_COMBOS=TEMPLATE_SIZES.reduce((a,b)=>a+b,0);
+  function sceneFromCombo(id){
+    let rest=id, ti=0;
+    while(rest>=TEMPLATE_SIZES[ti]){ rest-=TEMPLATE_SIZES[ti]; ti++; }
+    const t=TEMPLATES[ti];
+    const els=t.slots.map((opts,si)=>{
+      const type=opts[rest%opts.length]; rest=Math.floor(rest/opts.length);
+      const [x,y,sc]=SLOT_POS[si];
+      // 가운데 자리 빨래줄은 위쪽에, 다리는 조금 아래에 둔다
+      const yy=type==="clothesline"?96:(type==="bridge"?142:y);
+      return [type,x,yy,sc*(TYPE_SCALE[type]||1),1];
+    });
+    return {name:"조합 그림 "+(id+1), ground:t.ground, els, comboId:id};
+  }
+  // 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
+  const SEEN_KEY="hina-anbu-diff-seen-v1";
+  function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function loadSeen(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(SEEN_KEY)||"null");
+      if(raw&&raw.date===todayStr()&&Array.isArray(raw.ids)) return raw.ids.filter(n=>Number.isInteger(n)&&n>=0&&n<TOTAL_COMBOS);
+    }catch(e){}
+    return [];
+  }
+  function pickComboId(){
+    let seen=loadSeen();
+    let avail=[];
+    for(let i=0;i<TOTAL_COMBOS;i++) if(!seen.includes(i)) avail.push(i);
+    if(!avail.length){ seen=[]; avail=Array.from({length:TOTAL_COMBOS},(_,i)=>i); } // 하루에 전부 다 본 경우에만 초기화
+    const id=avail[Math.floor(Math.random()*avail.length)];
+    seen.push(id);
+    try{ localStorage.setItem(SEEN_KEY,JSON.stringify({date:todayStr(),ids:seen})); }catch(e){}
+    return id;
+  }
   function ground(kind){
-    // 하늘 (옅은 새벽빛) + 먼 산 + 언덕 + 앞땅까지 이어지는 한 장 배경
-    const sky=`<rect width="400" height="250" fill="#e3f2cf"/><rect width="400" height="118" fill="#eef7da"/>`+
-      [18,42,66,90].map(y=>`<line x1="0" y1="${y}" x2="400" y2="${y-6}" stroke="${INK}" stroke-width="1" opacity=".07"/>`).join("");
-    const ridge=`<path d="M0 136 L46 88 L96 128 L150 78 L208 126 L264 84 L322 128 L400 92 V250 H0Z" fill="#9cc484"/><path d="M0 136 L46 88 L96 128 L150 78 L208 126 L264 84 L322 128 L400 92" fill="none" stroke="${INK}" stroke-width="4.6" opacity=".65"/>`+
-      `<path d="M138 92 L150 78 L163 93 L155 89 L150 96 L144 88Z M252 97 L264 84 L277 98 L269 94 L264 100 L258 93Z" fill="#fffdf4" opacity=".9"/>`;
-    // 지평선 숲 띠: 작은 나무들이 줄지어 서 있는 배경
-    let forest="";
-    for(let x=2;x<400;x+=22){const h=20+((x*7)%13);forest+=`<path d="M${x} 172 L${x+10} ${172-h} L${x+20} 172Z" fill="#5d9c46" opacity=".85"/><line x1="${x+10}" y1="172" x2="${x+10}" y2="178" stroke="${INK}" stroke-width="2.9" opacity=".6"/>`;}
-    // 덤불 띠
-    let bushes="";
-    for(let x=6;x<400;x+=34){bushes+=`<ellipse cx="${x+14}" cy="${196+((x*3)%9)}" rx="24" ry="11" fill="#97bd7d" opacity=".8"/>`;}
-    // 풀 포기 + 작은 꽃 (앞땅 전체)
-    let grass="";
-    for(let x=8;x<400;x+=26){const y=224+((x*5)%20);grass+=`<path d="M${x} ${y} q-3 -11 -8 -15 M${x+5} ${y} q0 -12 3 -17 M${x+10} ${y} q4 -10 9 -13" fill="none" stroke="#3f7d2e" stroke-width="2.9"/>`;}
-    let dots="";
-    for(let x=16;x<400;x+=44){const y=216+((x*11)%26);dots+=`<circle cx="${x}" cy="${y}" r="3" fill="#eaa4c4"/><circle cx="${x+18}" cy="${y+8}" r="2.5" fill="#f2c14e"/>`;}
-    const path=`<path d="M168 250 Q186 222 196 198 Q206 222 232 250Z" fill="#e8d5ae" stroke="${INK}" stroke-width="2.9" opacity=".95"/><path d="M192 236 h14 M190 220 h12" stroke="${INK}" stroke-width="2.9" opacity=".5"/>`;
-    if(kind==="river") return sky+ridge+forest+
-      `<path d="M0 168 Q120 152 240 166 T400 164 V250 H0Z" fill="#c9dfae"/><path d="M0 168 Q120 152 240 166 T400 164" fill="none" stroke="${INK}" stroke-width="4.4"/>`+bushes+
-      `<path d="M0 196 Q100 178 200 198 T400 194 V250 H0Z" fill="#bcddef"/><path d="M0 196 Q100 178 200 198 T400 194" fill="none" stroke="${INK}" stroke-width="4.4"/>`+
-      `<path d="M14 222 q16 -10 32 0 t32 0 M210 236 q16 -10 32 0 t32 0 M120 210 q13 -8 26 0 t26 0 M306 214 q13 -8 26 0 t26 0 M40 242 q14 -8 28 0 t28 0" fill="none" stroke="#6a93b8" stroke-width="4.6"/>`+grass;
-    if(kind==="sea") return sky+ridge+
-      `<path d="M0 140 Q66 126 133 140 T266 140 T400 140 V216 H0Z" fill="#bcddef"/><path d="M0 140 Q66 126 133 140 T266 140 T400 140" fill="none" stroke="${INK}" stroke-width="4.4"/>`+
-      `<path d="M110 172 q14 -9 28 0 t28 0 M262 188 q14 -9 28 0 t28 0 M146 198 q12 -8 24 0 t24 0 M24 196 q12 -8 24 0 t24 0" fill="none" stroke="#6a93b8" stroke-width="4.6"/>`+
-      `<path d="M16 196 L52 168 L96 196 L86 214 H28Z" fill="#a89a80" stroke="${INK}" stroke-width="4.6"/>`+
-      `<path d="M0 216 Q100 200 200 216 T400 216 V250 H0Z" fill="#eedcae"/><path d="M0 216 Q100 200 200 216 T400 216" fill="none" stroke="${INK}" stroke-width="4.4"/>`+grass+dots;
-    if(kind==="flat"){
-      let bunting=`<path d="M4 58 Q200 102 396 54" fill="none" stroke="${INK}" stroke-width="4.6"/>`;
-      for(let i=0;i<9;i++){const x=30+i*42,y=66+Math.sin(i/8*Math.PI)*17;bunting+=`<path d="M${x} ${y} L${x+21} ${y-3} L${x+10} ${y+19}Z" fill="${i%2?"#d97757":"#ffd23f"}" stroke="${INK}" stroke-width="2.9"/>`;}
-      let houses=`<g opacity=".55"><rect x="6" y="118" width="58" height="52" fill="#e8d5ae" stroke="${INK}" stroke-width="2.9"/><path d="M0 118 L35 94 L70 118Z" fill="#9c5a2e" stroke="${INK}" stroke-width="2.9"/><rect x="336" y="112" width="58" height="58" fill="#e8d5ae" stroke="${INK}" stroke-width="2.9"/><path d="M330 112 L365 88 L400 112Z" fill="#9c5a2e" stroke="${INK}" stroke-width="2.9"/><rect x="168" y="104" width="64" height="48" fill="#e8d5ae" stroke="${INK}" stroke-width="2.9"/><path d="M162 104 L200 80 L238 104Z" fill="#9c5a2e" stroke="${INK}" stroke-width="2.9"/></g>`;
-      return sky+houses+bunting+
-        `<path d="M0 188 H400 V250 H0Z" fill="#dcc79c"/><line x1="0" y1="188" x2="400" y2="188" stroke="${INK}" stroke-width="4.4"/>`+
-        `<path d="M0 214 H400 M0 236 H400" stroke="${INK}" stroke-width="1.5" opacity=".4"/><path d="M56 188 L24 250 M200 188 L200 250 M344 188 L376 250" stroke="${INK}" stroke-width="1.5" opacity=".4"/>`+grass;
-    }
-    return sky+ridge+forest+
-      `<path d="M0 170 Q120 148 230 166 T400 162 V250 H0Z" fill="#c9dfae"/><path d="M0 170 Q120 148 230 166 T400 162" fill="none" stroke="${INK}" stroke-width="4.4"/>`+bushes+
-      `<path d="M0 206 Q110 186 220 204 T400 200 V250 H0Z" fill="#aecf92"/><path d="M0 206 Q110 186 220 204 T400 200" fill="none" stroke="${INK}" stroke-width="4.4"/>`+path+grass+dots;
+    // 연하고 밝은 하늘 + 단순한 언덕/강/바다/장터 땅. 장식은 적게, 크게.
+    const sky=`<rect width="400" height="250" fill="#dff3ff"/><rect width="400" height="110" fill="#eef9ff"/>`;
+    const hills=`<path d="M0 150 Q90 112 190 142 T400 138 V250 H0Z" fill="#b7e39a"/><path d="M0 150 Q90 112 190 142 T400 138" fill="none" stroke="${INK}" stroke-width="3.5"/>`+
+      `<path d="M0 205 Q110 182 220 202 T400 198 V250 H0Z" fill="#8fce6e"/><path d="M0 205 Q110 182 220 202 T400 198" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+    const grass=[30,120,255,360].map(x=>`<path d="M${x} 240 q-3 -12 -9 -16 M${x+7} 240 q0 -13 4 -18 M${x+14} 240 q4 -11 10 -14" fill="none" stroke="#3f7d2e" stroke-width="3"/>`).join("");
+    if(kind==="river") return sky+hills+
+      `<path d="M0 198 Q100 180 200 200 T400 196 V250 H0Z" fill="#a8dcf5"/><path d="M0 198 Q100 180 200 200 T400 196" fill="none" stroke="${INK}" stroke-width="3.5"/>`+
+      `<path d="M30 226 q16 -10 32 0 t32 0 M240 234 q16 -10 32 0 t32 0" fill="none" stroke="#5b9bd5" stroke-width="4"/>`;
+    if(kind==="sea") return sky+
+      `<path d="M0 142 Q66 128 133 142 T266 142 T400 142 V214 H0Z" fill="#a8dcf5"/><path d="M0 142 Q66 128 133 142 T266 142 T400 142" fill="none" stroke="${INK}" stroke-width="3.5"/>`+
+      `<path d="M120 176 q14 -9 28 0 t28 0 M260 192 q14 -9 28 0 t28 0" fill="none" stroke="#5b9bd5" stroke-width="4"/>`+
+      `<path d="M0 214 Q100 198 200 214 T400 214 V250 H0Z" fill="#f7e3ac"/><path d="M0 214 Q100 198 200 214 T400 214" fill="none" stroke="${INK}" stroke-width="3.5"/>`+grass;
+    if(kind==="flat") return sky+
+      `<path d="M0 160 Q110 138 220 156 T400 152 V250 H0Z" fill="#f2ddae"/><path d="M0 160 Q110 138 220 156 T400 152" fill="none" stroke="${INK}" stroke-width="3.5"/>`+
+      `<path d="M0 212 H400" stroke="${INK}" stroke-width="2" opacity=".35"/>`+grass;
+    return sky+hills+grass;
   }
-  function decorFront(kind){
-    // 화면 앞쪽 모서리 덤불·바위로 그림 틀을 채운다 (누르는 요소 아님)
-    const corner=(x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip} 1)"><ellipse cx="16" cy="6" rx="30" ry="15" fill="#84ad6d" stroke="${INK}" stroke-width="4.6"/><ellipse cx="42" cy="12" rx="22" ry="12" fill="#97bd7d" stroke="${INK}" stroke-width="4.6"/><circle cx="8" cy="-2" r="4" fill="#eaa4c4"/><circle cx="30" cy="2" r="3.5" fill="#f2c14e"/></g>`;
-    if(kind==="sea"||kind==="river") return `<g pointer-events="none">${corner(-8,238,1)}${corner(408,238,-1)}</g>`;
-    return `<g pointer-events="none">${corner(-8,236,1)}${corner(408,236,-1)}</g>`;
-  }
-  let lastSceneIndex=-1;
+  function decorFront(kind){ return ""; }
+  let lastSceneIndex=-1,currentComboId=null;
   function shuffle(a,rng){a=a.slice();const r=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function seeded(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};}
   let hardMode=false;
@@ -775,13 +757,17 @@ const HIDDEN_IMG_ITEMS=[
     gameSeq++;
     const rng=todayFixed?seeded(dayIndex*2654435761):null;
     document.getElementById("findTodayLabel").textContent=todayFixed?"들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
-    let idx;
-    if(todayFixed){idx=Math.floor(rng()*SCENES.length);}
-    else{do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);}
-    lastSceneIndex=idx; const scene=SCENES[idx];
     // 새 그림을 누를 때마다 틀린그림 3번, 숨은그림 1번 순서로 섞인다.
-    // 쉽게/어렵게만 바꿀 때는 지금 종류를 그대로 유지한다.
+    // 쉽게/어렵게만 바꿀 때는 지금 종류와 지금 그림을 그대로 유지한다.
     if(!(keepKind&&currentKind)){ gameRound++; currentKind=(gameRound%4===0)?"hidden":"diff"; }
+    // 틀린그림은 조합 그림 중 당일에 안 나온 것을 뽑고, 뽑는 즉시 기록한다(못 풀어도 그날 다시 안 나옴).
+    // 숨은그림 차례에는 틀린그림을 뽑지 않아 기록을 소모하지 않는다.
+    let scene=null;
+    if(currentKind!=="hidden"){
+      if(!(keepKind&&currentComboId!==null)) currentComboId=pickComboId();
+      scene=sceneFromCombo(currentComboId);
+      lastSceneIndex=currentComboId;
+    }
     const hidden=currentKind==="hidden";
     const total=hidden?(hardMode?3:1):(hardMode?7:3);
     currentTotal=total; hiddenNames=[];
