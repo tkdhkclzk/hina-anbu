@@ -767,9 +767,8 @@ function makeUtter(t, volume, rate){
   if (koVoice) u.voice = koVoice;
   return u;
 }
-// 버튼을 누르는 순간(pointerdown) 소리 없는 짧은 음절로 엔진과 스피커를 먼저 깨운다.
-// 긴 준비 음성이나 대기 시간을 두면 제목이 몇 초 뒤에야 나오므로,
-// 준비 음성은 짧게만 흘려보내고 제목이 그 뒤에 바로 이어지게 한다.
+// 버튼을 누르는 순간(pointerdown) 소리 나지 않는 방법으로만 엔진과 스피커를 먼저 깨운다.
+// 준비 음성이나 제목 앞 군말을 붙이면 이상한 발음으로 들리므로 쓰지 않는다.
 let lastPrimeAt = 0;
 let wakeAudioCtx = null;
 function wakeSpeaker(){
@@ -780,7 +779,7 @@ function wakeSpeaker(){
     if (wakeAudioCtx.state === "suspended") wakeAudioCtx.resume();
     const osc = wakeAudioCtx.createOscillator();
     const gain = wakeAudioCtx.createGain();
-    gain.gain.value = 0.0001; // 거의 안 들리는 소리로 출력만 깨운다
+    gain.gain.value = 0; // 소리는 전혀 나지 않게 하고 출력만 깨운다
     osc.frequency.value = 440;
     osc.connect(gain); gain.connect(wakeAudioCtx.destination);
     osc.start();
@@ -794,11 +793,8 @@ function primeSpeech(){
   lastPrimeAt = now;
   loadKoreanVoice();
   wakeSpeaker();
-  const warmup = makeUtter("음 음", 0, 1);
-  warmup.onerror = () => {};
-  speakUtterances = [warmup];
+  // 준비 음성은 흘려보내지 않는다. 볼륨 0이어도 기기에 따라 들릴 수 있다.
   speechSynthesis.resume();
-  speechSynthesis.speak(warmup);
 }
 if ("speechSynthesis" in window) {
   loadKoreanVoice();
@@ -819,19 +815,19 @@ function stopSpeaking(){
 function speakCard(btn, intro, body){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
   // 읽는 중이면 다시 눌렀을 때 멈춘다
-  // (pointerdown에서 흘려보낸 짧은 준비 음성은 멈춤으로 치지 않는다)
   if (speakActive) { stopSpeaking(); return; }
   primeSpeech(); // 키보드로 눌렀을 때도 첫 말이 잘리지 않게 깨운다
   resetVoiceBtns();
   btn.textContent = "⏸️ 그만 듣기";
   speakActive = true;
   const token = ++speakToken;
-  // 대기 없이 바로 읽는다. 제목 앞에 "자,"를 붙여 혹시 첫 음절이
-  // 잘려도 "오늘의 속담 / 오늘의 생활 상식" 전체는 온전히 들리게 하고,
+  // 대기 없이 바로 읽는다. 제목 앞에 아무 말도 붙이지 않고
+  // "오늘의 속담 / 오늘의 생활 상식"부터 그대로 읽는다.
+  // 첫 말 잘림은 pointerdown 때 소리 없이 깨워 둔 것으로 막고,
   // 제목은 조금 천천히 읽는다. 제목과 본문은 따로 읽는다.
-  const introUtter = makeUtter("자, " + intro, 1, 0.8);
+  const introUtter = makeUtter(intro, 1, 0.8);
   const bodyUtter = makeUtter(body, 1, 0.85);
-  speakUtterances = speakUtterances.concat([introUtter, bodyUtter]);
+  speakUtterances = [introUtter, bodyUtter];
   bodyUtter.onend = bodyUtter.onerror = () => {
     if (token !== speakToken) return;
     speakActive = false;
