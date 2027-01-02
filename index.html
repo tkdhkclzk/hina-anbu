@@ -22,6 +22,16 @@ window.addEventListener('beforeinstallprompt',function(e){
 <meta name="apple-mobile-web-app-title" content="히나안부">
 <title>큰글씨 오늘 한마디 | 히나안부</title>
 <meta name="description" content="어르신을 위한 큰 글씨 오늘의 속담, 생활 상식과 음성 읽어주기">
+<link rel="canonical" href="https://tkdhkclzk.github.io/hina-anbu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="히나안부">
+<meta property="og:title" content="큰글씨 오늘 한마디 | 히나안부">
+<meta property="og:description" content="어르신을 위한 큰 글씨 오늘의 속담, 생활 상식, 틀린그림찾기와 숨은그림찾기">
+<meta property="og:url" content="https://tkdhkclzk.github.io/hina-anbu/">
+<meta property="og:image" content="https://tkdhkclzk.github.io/hina-anbu/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="keywords" content="어르신 큰글씨,오늘의 속담,생활 상식,틀린그림찾기,숨은그림찾기,히나안부">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"히나안부","url":"https://tkdhkclzk.github.io/hina-anbu/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -261,6 +271,19 @@ window.addEventListener('beforeinstallprompt',function(e){
     .diff-wrap{width:100%;max-width:none}
     .diff-wrap.hidden-mode{width:min(1280px, 100%);max-width:none}
   }
+
+  /* HINA_MONETIZATION_V1: 승인·제휴 링크가 생기기 전에는 화면에 보이지 않는 수익화 자리 */
+  .hina-ad-slot{display:none;margin:28px auto 8px;max-width:728px;min-height:250px;text-align:center}
+  .hina-ad-slot .hina-ad-label{display:block;font-size:12px;letter-spacing:2px;opacity:.65;margin-bottom:6px}
+  .hina-affiliate{display:none;margin:18px auto 8px;max-width:560px;border:1.5px solid rgba(127,127,127,.35);border-radius:16px;padding:16px;text-align:center;line-height:1.6}
+  .hina-affiliate a{display:inline-block;margin-top:8px;padding:11px 18px;border-radius:999px;background:#0b7a55;color:#fff!important;font-weight:900;text-decoration:none}
+  .hina-affiliate small{display:block;margin-top:9px;font-size:12px;opacity:.75}
+  .hina-crosslinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 4px;text-align:center}
+  .hina-crosslinks a{border:1.5px solid rgba(127,127,127,.4);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:800}
+  .hina-privacy{max-width:640px;margin:14px auto 0;text-align:center;font-size:13px;line-height:1.7;opacity:.85}
+  .hina-privacy summary{cursor:pointer;font-weight:800}
+  .hina-support{display:none;margin:12px auto 0;text-align:center}
+  .hina-crosslinks a{font-size:24px;color:#8a4b00;background:#fff}.hina-privacy{font-size:20px}.hina-support a{font-size:24px;color:#8a4b00;font-weight:900}
 </style>
 </head>
 <body>
@@ -325,6 +348,12 @@ window.addEventListener('beforeinstallprompt',function(e){
     <p id="findMsg" aria-live="polite"></p>
   </section>
 
+
+  <!-- HINA_MONETIZATION_V1 -->
+  <div class="hina-ad-slot" id="hinaAdSlot" aria-label="광고"><span class="hina-ad-label">광고</span></div>
+  <nav class="hina-crosslinks" aria-label="히나 다른 웹"><a href="https://tkdhkclzk.github.io/hina-study/">🌍 언어퀴즈 히나스터디</a><a href="https://tkdhkclzk.github.io/hinagames/">🧠 상식퀴즈 히나게임즈</a></nav>
+  <div class="hina-support" id="hinaSupport"><a href="#" rel="noopener">☕ 운영 응원하기</a></div>
+  <details class="hina-privacy"><summary>개인정보 · 광고 안내</summary><p>출석·도장 같은 기록은 이 기기의 브라우저에 저장돼요. 광고가 켜지면 광고 제공자가 쿠키를 사용할 수 있어요. 광고는 화면 맨 아래에만 두고, 버튼과 멀리 떨어뜨려 실수로 누르지 않게 했어요.</p></details>
   <footer>몸이 불편하시면 가족이나 가까운 병원에 먼저 알려 주세요.<br>© 2027 히나안부. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
 </main>
 
@@ -1294,6 +1323,60 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
     banner.style.cursor='pointer';
     show();
     applyInstallPrompt();
+  }
+})();
+</script>
+
+<script>
+/* HINA_MONETIZATION_V1
+   자동으로 켜지지 않는다. AdSense 승인 후 adsenseClient/adSlot,
+   제휴 승인 후 affiliateUrl, 후원 페이지 확인 후 supportUrl만 채우면 된다.
+   쿠팡 링크는 넣지 않는다. */
+window.HINA_MONETIZATION = window.HINA_MONETIZATION || {
+  adsenseClient: '',
+  adSlot: '',
+  affiliateUrl: '',
+  affiliateTitle: "",
+  affiliateText: "",
+  affiliateButton: "",
+  supportUrl: '',
+  rewardedHints: false
+};
+(function(){
+  var cfg=window.HINA_MONETIZATION;
+  function httpsUrl(v){ try{ var u=new URL(v); return u.protocol==='https:'?u.href:''; }catch(e){ return ''; } }
+  var affiliate=httpsUrl(cfg.affiliateUrl), support=httpsUrl(cfg.supportUrl);
+  var card=document.getElementById('hinaAffiliateCard');
+  if(card && affiliate){
+    card.querySelector('[data-affiliate-title]').textContent=cfg.affiliateTitle||'';
+    card.querySelector('[data-affiliate-text]').textContent=cfg.affiliateText||'';
+    var a=card.querySelector('[data-affiliate-link]');
+    a.href=affiliate; a.textContent=cfg.affiliateButton||'자세히 보기';
+    a.rel='sponsored nofollow noopener'; a.target='_blank';
+    card.style.display='block';
+  }
+  var supportBox=document.getElementById('hinaSupport');
+  if(supportBox && support){
+    var sa=supportBox.querySelector('a'); sa.href=support; sa.rel='noopener'; sa.target='_blank';
+    supportBox.style.display='block';
+  }
+  var slot=document.getElementById('hinaAdSlot');
+  if(slot && /^ca-pub-\d+$/.test(cfg.adsenseClient||'') && /^\d+$/.test(cfg.adSlot||'')){
+    slot.style.display='block';
+    var _st=document.getElementById('sponsorTitle'); if(_st)_st.textContent='광고';
+    var _sx=document.getElementById('sponsorText'); if(_sx)_sx.textContent='';
+    var ins=document.createElement('ins');
+    ins.className='adsbygoogle'; ins.style.display='block';
+    ins.setAttribute('data-ad-client',cfg.adsenseClient);
+    ins.setAttribute('data-ad-slot',cfg.adSlot);
+    ins.setAttribute('data-ad-format','auto');
+    ins.setAttribute('data-full-width-responsive','true');
+    slot.appendChild(ins);
+    var s=document.createElement('script');
+    s.async=true; s.crossOrigin='anonymous';
+    s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(cfg.adsenseClient);
+    s.onload=function(){ try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} };
+    document.head.appendChild(s);
   }
 })();
 </script>
