@@ -749,10 +749,11 @@ const HIDDEN_IMG_ITEMS=[
 })();
 // 카드별 읽어주기·가족에게 보내기: 누른 카드 내용만 읽고 보낸다
 const voiceBtns = [document.getElementById("proverbVoiceBtn"), document.getElementById("tipVoiceBtn")];
-let speakActive = false;   // 읽는 중인지 (읽는 중에 다시 누르면 멈추기 위해)
-let speakToken = 0;        // 멈춘 뒤 늦게 도착한 종료 신호가 상태를 건드리지 않게 하는 번호
+let speakActive = false;   // 읽는 중인지
+let speakToken = 0;        // 이전 음성의 늦은 종료 신호가 새 음성을 건드리지 않게 하는 번호
 let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에 끊기지 않게 붙잡아 둔다
 let speakResumeTimer = null;
+let speakStartTimer = null; // 여러 번 빠르게 눌렀을 때 마지막 클릭만 시작하게 한다
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
 // 음성 목록을 미리 불러와 둬야 첫 클릭에서 첫 말이 끊기지 않는다
 function loadKoreanVoice(){
@@ -767,46 +768,11 @@ function makeUtter(t, volume, rate){
   if (koVoice) u.voice = koVoice;
   return u;
 }
-// 버튼을 누르는 순간(pointerdown) 소리 나지 않는 방법으로만 엔진과 스피커를 먼저 깨운다.
-// 준비 음성이나 제목 앞 군말을 붙이면 이상한 발음으로 들리므로 쓰지 않는다.
-let lastPrimeAt = 0;
-let wakeAudioCtx = null;
-function wakeSpeaker(){
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!wakeAudioCtx) wakeAudioCtx = new AC();
-    if (wakeAudioCtx.state === "suspended") wakeAudioCtx.resume();
-    const osc = wakeAudioCtx.createOscillator();
-    const gain = wakeAudioCtx.createGain();
-    gain.gain.value = 0; // 소리는 전혀 나지 않게 하고 출력만 깨운다
-    osc.frequency.value = 440;
-    osc.connect(gain); gain.connect(wakeAudioCtx.destination);
-    osc.start();
-    osc.stop(wakeAudioCtx.currentTime + 0.08);
-  } catch (e) {}
-}
-function primeSpeech(){
-  if (!("speechSynthesis" in window) || speakActive) return;
-  const now = Date.now();
-  if (now - lastPrimeAt < 1000) return; // 방금 깨웠으면 또 깨우지 않는다
-  lastPrimeAt = now;
-  loadKoreanVoice();
-  wakeSpeaker();
-  // 준비 음성은 흘려보내지 않는다. 볼륨 0이어도 기기에 따라 들릴 수 있다.
-  speechSynthesis.resume();
-}
-if ("speechSynthesis" in window) {
-  loadKoreanVoice();
-  speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice);
-  // 화면을 처음 만질 때 엔진을 미리 깨워 둔다
-  document.addEventListener("pointerdown", primeSpeech, { once: true });
-  // 읽어주기 버튼은 누를 때마다 짧게 깨워 첫 말이 잘리지 않게 한다
-  voiceBtns.forEach(b => { if (b) b.addEventListener("pointerdown", primeSpeech); });
-}
+if ("speechSynthesis" in window) { loadKoreanVoice(); speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice); }
 function stopSpeaking(){
   speakToken++;
   speakActive = false;
+  clearTimeout(speakStartTimer); speakStartTimer = null;
   clearInterval(speakResumeTimer); speakResumeTimer = null;
   speechSynthesis.cancel();
   speakUtterances = [];
@@ -814,35 +780,43 @@ function stopSpeaking(){
 }
 function speakCard(btn, intro, body){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
-  // 읽는 중이면 다시 눌렀을 때 멈춘다
-  if (speakActive) { stopSpeaking(); return; }
-  primeSpeech(); // 키보드로 눌렀을 때도 첫 말이 잘리지 않게 깨운다
-  resetVoiceBtns();
-  btn.textContent = "⏸️ 그만 듣기";
-  speakActive = true;
+  // 몇 번을 눌러도 이전 음성을 먼저 확실히 멈추고, 누른 카드 내용을
+  // 처음부터 다시 읽는다. 토큰을 먼저 바꿔 이전 음성의 종료·오류 신호가
+  // 새 음성의 상태를 초기화하지 못하게 한다.
   const token = ++speakToken;
-  // 대기 없이 바로 읽는다. 제목 앞에 아무 말도 붙이지 않고
-  // "오늘의 속담 / 오늘의 생활 상식"부터 그대로 읽는다.
-  // 첫 말 잘림은 pointerdown 때 소리 없이 깨워 둔 것으로 막고,
-  // 제목은 조금 천천히 읽는다. 제목과 본문은 따로 읽는다.
-  const introUtter = makeUtter(intro, 1, 0.8);
-  const bodyUtter = makeUtter(body, 1, 0.85);
-  speakUtterances = [introUtter, bodyUtter];
-  bodyUtter.onend = bodyUtter.onerror = () => {
+  clearTimeout(speakStartTimer); speakStartTimer = null;
+  clearInterval(speakResumeTimer); speakResumeTimer = null;
+  speechSynthesis.cancel();
+  speakUtterances = [];
+  resetVoiceBtns();
+  btn.textContent = "🔊 처음부터 다시 듣기";
+  speakActive = true;
+  // 제목 앞에 아무 말도 붙이지 않고 "오늘의 속담 / 오늘의 생활 상식"부터
+  // 그대로 읽는다. 제목과 본문은 한 문장으로 합친다.
+  const utter = makeUtter(intro + " " + body, 1, 0.85);
+  speakUtterances = [utter];
+  utter.onend = utter.onerror = () => {
     if (token !== speakToken) return;
     speakActive = false;
+    clearTimeout(speakStartTimer); speakStartTimer = null;
     clearInterval(speakResumeTimer); speakResumeTimer = null;
     speakUtterances = [];
     resetVoiceBtns();
   };
-  speechSynthesis.resume();
-  speechSynthesis.speak(introUtter);
-  speechSynthesis.speak(bodyUtter);
-  // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
-  clearInterval(speakResumeTimer);
-  speakResumeTimer = setInterval(() => {
-    if (token === speakToken && speakActive) speechSynthesis.resume();
-  }, 5000);
+  // cancel() 직후 바로 speak()하면 일부 브라우저에서 새 음성이 취소되거나
+  // 이전 음성과 겹쳐 이상하게 들릴 수 있다. 아주 짧게 기다린 뒤 마지막
+  // 클릭의 음성만 시작한다. 빠르게 여러 번 눌러도 한 번만 처음부터 읽는다.
+  speakStartTimer = setTimeout(() => {
+    if (token !== speakToken || !speakActive) return;
+    speakStartTimer = null;
+    speechSynthesis.resume();
+    speechSynthesis.speak(utter);
+    // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
+    clearInterval(speakResumeTimer);
+    speakResumeTimer = setInterval(() => {
+      if (token === speakToken && speakActive) speechSynthesis.resume();
+    }, 5000);
+  }, 180);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
