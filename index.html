@@ -689,7 +689,7 @@ const HIDDEN_IMG_ITEMS=[
         if(best!==null && bestDist<=tapRange){
           showTapFeedback(svg,x,y,true,"맞았어요!");
           if(foundSet.has(best)){msg.textContent="맞았어요! 이미 찾은 곳이에요.";return;}
-          foundSet.add(best); found++;
+          foundSet.add(best); found=foundSet.size;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · ${remainLabel(total-found)}`;
@@ -731,13 +731,29 @@ const HIDDEN_IMG_ITEMS=[
   refreshBtn.addEventListener("click",()=>startGame(false,true,false,true));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
-    if(!gameStarted){msg.textContent="먼저 빨간 칸을 눌러 주세요.";return;}
+    if(gameDone){msg.textContent="이미 다 찾으셨어요! 🎉";return;}
+    if(!gameStarted) beginFinding();
     const target=currentDiff.find(d=>!currentFound.has(d.key));
     if(!target){msg.textContent="이미 다 찾으셨어요! 🎉";return;}
     if(hintsLeft<=0){msg.textContent="힌트를 다 쓰셨어요. 천천히 비교해 보세요.";return;}
     hintsLeft--;
-    document.querySelectorAll(`.diff-el[data-i="${target.key}"]`).forEach(el=>el.classList.add("hinted"));
-    msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
+    // 힌트를 누르면 다시 누르지 않아도 그 한 곳이 찾아진 것으로 처리한다.
+    currentFound.add(target.key);
+    const found=currentFound.size, total=currentTotal, hidden=currentKind==="hidden";
+    if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
+    document.querySelectorAll(`.diff-el[data-i="${target.key}"]`).forEach(el=>{el.classList.remove("hinted");el.classList.add("found");});
+    if(found>=total){
+      gameDone=true;gameStarted=false;
+      const sb=document.getElementById("findStartBtn");
+      if(sb){sb.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb.classList.remove("small");sb.disabled=false;sb.removeAttribute("disabled");sb.style.background="#2e7d32";sb.style.opacity="1";sb.style.cursor="pointer";}
+      msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";
+      if(window.__anbu)window.__anbu.findDone=true;
+      if(typeof saveStamp==="function")saveStamp();
+    }else{
+      const sb=document.getElementById("findStartBtn");
+      if(sb)sb.innerHTML=`🔍 찾는 중... · ${remainLabel(total-found)}`;
+      msg.textContent=hidden?`💡 힌트로 1개 찾았어요! 숨은그림 ${total-found}개 남았어요. 힌트 ${hintsLeft}번 남았어요.`:`💡 힌트로 1곳 찾았어요! 틀린 곳 ${total-found}곳 남았어요. 힌트 ${hintsLeft}번 남았어요.`;
+    }
   });
   document.getElementById("findStartBtn").addEventListener("click",function(){
     if(gameDone||this.textContent.indexOf("축하해요")>=0){gameDone=false;startGame(false,true,false,true);return;}
