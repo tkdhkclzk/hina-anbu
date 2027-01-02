@@ -233,10 +233,12 @@
     .diff-wrap.hidden-mode>.diff-panel:first-child{grid-column:1/-1;grid-row:1}
   }
   @media(min-width:900px){
-    /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게 */
+    /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게.
+       모바일은 그대로 두고, PC에서만 칸과 그림을 가로로 더 크게 키운다. */
+    section.news{width:min(98vw, 1560px)}
     .diff-wrap{
-      width:min(1280px, 100%, max(640px, calc((100vh - 110px) * 2.712)));
-      width:min(1280px, 100%, max(640px, calc((100dvh - 110px) * 2.712)));
+      width:min(1520px, 100%, max(640px, calc((100vh - 110px) * 2.712)));
+      width:min(1520px, 100%, max(640px, calc((100dvh - 110px) * 2.712)));
     }
   }
 </style>
@@ -752,6 +754,9 @@ const HIDDEN_IMG_ITEMS=[
 // 카드별 읽어주기·가족에게 보내기: 누른 카드 내용만 읽고 보낸다
 const voiceBtns = [document.getElementById("proverbVoiceBtn"), document.getElementById("tipVoiceBtn")];
 let speakTimer = null;
+let speakActive = false;   // 음성 준비 중·읽는 중인지 (준비 중에 다시 누르면 멈추기 위해)
+let speakToken = 0;        // 멈춘 뒤 늦게 도착한 준비 완료가 다시 읽지 않게 하는 번호
+let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에 끊기지 않게 붙잡아 둔다
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
 // 음성 목록을 미리 불러와 둬야 첫 클릭에서 첫 말이 끊기지 않는다
 function loadKoreanVoice(){
@@ -762,30 +767,75 @@ function loadKoreanVoice(){
 if ("speechSynthesis" in window) {
   loadKoreanVoice();
   speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice);
+  // 화면을 처음 만질 때 음성 목록을 한 번 더 깨워 둔다
+  document.addEventListener("pointerdown", loadKoreanVoice, { once: true });
+}
+// 한국어 음성이 준비될 때까지 기다린다. 너무 오래 걸리면 그냥 진행한다.
+function waitForKoreanVoice(timeoutMs){
+  return new Promise(resolve => {
+    if (loadKoreanVoice() || (speechSynthesis.getVoices() || []).length) { resolve(); return; }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (typeof speechSynthesis.removeEventListener === "function") {
+        speechSynthesis.removeEventListener("voiceschanged", finish);
+      }
+      resolve();
+    };
+    if (typeof speechSynthesis.addEventListener === "function") {
+      speechSynthesis.addEventListener("voiceschanged", finish);
+    }
+    setTimeout(finish, timeoutMs);
+  });
 }
 function speakCard(btn, text){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
   // 읽는 중이거나 시작 대기 중이면 다시 눌렀을 때 멈춘다
-  if (speechSynthesis.speaking || speechSynthesis.pending || speakTimer) {
+  if (speakActive || speechSynthesis.speaking || speechSynthesis.pending) {
+    speakToken++;
+    speakActive = false;
     clearTimeout(speakTimer); speakTimer = null;
     speechSynthesis.cancel();
+    speakUtterances = [];
     resetVoiceBtns();
     return;
   }
   resetVoiceBtns();
   btn.textContent = "⏸️ 그만 듣기";
-  // 첫 말이 끊기지 않게: 음성 엔진을 깨우고 짧게 기다린 뒤,
-  // 앞에 쉼표(…)를 넣어 소리가 안정된 다음 본문이 나오게 한다
+  speakActive = true;
+  const token = ++speakToken;
+  // 첫 말이 끊기지 않게:
+  // 1) 음성 엔진을 깨우고 앞 여백을 넉넉히(700ms) 준다
+  // 2) 한국어 음성 준비가 끝난 뒤에 시작한다
+  // 3) 소리 없는 준비 음성(쉼표만)을 먼저 흘려보내 엔진·스피커가
+  //    깨어나는 동안 날짜 첫 부분이 잘리지 않게 하고, 그다음 본문을 읽는다
   speechSynthesis.resume();
-  speakTimer = setTimeout(() => {
+  speakTimer = setTimeout(async () => {
     speakTimer = null;
-    const utter = new SpeechSynthesisUtterance("… … " + text);
-    utter.lang = "ko-KR"; utter.rate = 0.85;
+    await waitForKoreanVoice(1200);
+    if (token !== speakToken || !speakActive) return; // 기다리는 동안 멈췄으면 읽지 않는다
     const koVoice = loadKoreanVoice();
-    if (koVoice) utter.voice = koVoice;
-    utter.onend = utter.onerror = resetVoiceBtns;
-    speechSynthesis.speak(utter);
-  }, 450);
+    const makeUtter = (t, volume) => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "ko-KR"; u.rate = 0.85; u.volume = volume;
+      if (koVoice) u.voice = koVoice;
+      return u;
+    };
+    const warmup = makeUtter("… … …", 0);
+    const main = makeUtter("… … " + text, 1);
+    speakUtterances = [warmup, main];
+    warmup.onerror = () => {};
+    main.onend = main.onerror = () => {
+      if (token !== speakToken) return;
+      speakActive = false;
+      speakUtterances = [];
+      resetVoiceBtns();
+    };
+    speechSynthesis.resume();
+    speechSynthesis.speak(warmup);
+    speechSynthesis.speak(main);
+  }, 700);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
