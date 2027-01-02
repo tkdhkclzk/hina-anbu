@@ -734,20 +734,41 @@ const HIDDEN_IMG_ITEMS=[
 })();
 // 카드별 읽어주기·가족에게 보내기: 누른 카드 내용만 읽고 보낸다
 const voiceBtns = [document.getElementById("proverbVoiceBtn"), document.getElementById("tipVoiceBtn")];
+let speakTimer = null;
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
+// 음성 목록을 미리 불러와 둬야 첫 클릭에서 첫 말이 끊기지 않는다
+function loadKoreanVoice(){
+  if (!("speechSynthesis" in window)) return null;
+  const voices = speechSynthesis.getVoices() || [];
+  return voices.find(v => /^ko(-|_)/i.test(v.lang || "")) || null;
+}
+if ("speechSynthesis" in window) {
+  loadKoreanVoice();
+  speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice);
+}
 function speakCard(btn, text){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
-  if (speechSynthesis.speaking) {
+  // 읽는 중이거나 시작 대기 중이면 다시 눌렀을 때 멈춘다
+  if (speechSynthesis.speaking || speechSynthesis.pending || speakTimer) {
+    clearTimeout(speakTimer); speakTimer = null;
     speechSynthesis.cancel();
     resetVoiceBtns();
     return;
   }
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "ko-KR"; utter.rate = 0.85;
-  utter.onend = utter.onerror = resetVoiceBtns;
   resetVoiceBtns();
   btn.textContent = "⏸️ 그만 듣기";
-  speechSynthesis.speak(utter);
+  // 첫 말이 끊기지 않게: 음성 엔진을 깨우고 짧게 기다린 뒤,
+  // 앞에 쉼표(…)를 넣어 소리가 안정된 다음 본문이 나오게 한다
+  speechSynthesis.resume();
+  speakTimer = setTimeout(() => {
+    speakTimer = null;
+    const utter = new SpeechSynthesisUtterance("… … " + text);
+    utter.lang = "ko-KR"; utter.rate = 0.85;
+    const koVoice = loadKoreanVoice();
+    if (koVoice) utter.voice = koVoice;
+    utter.onend = utter.onerror = resetVoiceBtns;
+    speechSynthesis.speak(utter);
+  }, 450);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
