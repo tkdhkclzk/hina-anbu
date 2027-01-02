@@ -928,6 +928,23 @@ function makeUtter(t, volume, rate){
   u.lang = "ko-KR"; u.rate = rate; u.volume = volume; u.pitch = 1;
   return u;
 }
+// 소리 없는 짧은 오디오를 먼저 흘려 기기 스피커 출력을 미리 연다.
+// 출력이 열리는 동안의 첫머리 잘림이 본 음성에 닿지 않게 하기 위함이다.
+let speakAudioCtx = null;
+function wakeAudioOutput(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!speakAudioCtx) speakAudioCtx = new AC();
+    if (speakAudioCtx.state === "suspended") speakAudioCtx.resume();
+    const src = speakAudioCtx.createBufferSource();
+    src.buffer = speakAudioCtx.createBuffer(1, speakAudioCtx.sampleRate / 2, speakAudioCtx.sampleRate);
+    const gain = speakAudioCtx.createGain();
+    gain.gain.value = 0;
+    src.connect(gain); gain.connect(speakAudioCtx.destination);
+    src.start();
+  } catch (e) {}
+}
 function stopSpeaking(){
   speakToken++;
   speakActive = false;
@@ -960,14 +977,16 @@ function speakCard(btn, intro, body){
   btn.textContent = "⏹️ 멈춤";
   speakActive = true;
   speakBtn = btn;
-  // 제목을 한 문장 안에서 두 번 읽는다.
-  // 음성이 막 켜질 때 첫머리가 잘리는 기기에서는 첫 번째 제목이
-  // 그 잘림을 대신 받아 주고, 두 번째 "오늘의 속담." /
-  // "오늘의 생활 상식."부터는 처음부터 뚜렷하게 들린다.
-  // 제목과 본문을 따로 나눠 읽지 않고 한 번에 이어 읽으므로
-  // 짧은 첫 음성이 통째로 사라지는 일도 없다.
-  const utter = makeUtter(intro + " " + intro + " " + body, 1, 0.85);
-  speakUtterances = [utter];
+  // 첫 말 끊김 방지: 제목을 두 번 읽는 방식은 효과가 없어서 버렸다.
+  // 대신 소리 없는 준비 음성(볼륨 0)을 본 음성 바로 앞에 따로 큐에 넣는다.
+  // 기기 음성 출력이 막 켜질 때 생기는 첫머리 잘림은 들리지 않는
+  // 준비 음성이 대신 받아 주고, 그다음 본 음성은 출력이 이미 열린
+  // 상태에서 시작하므로 "오늘의 속담." / "오늘의 생활 상식."부터
+  // 처음부터 뚜렷하게 들린다. 준비 음성은 쉼표·마침표만으로 이뤄져
+  // 볼륨을 무시하는 기기에서도 이상한 말이 들리지 않고 잠깐 쉬기만 한다.
+  const warmup = makeUtter(" . . . . . . . . ", 0, 1);
+  const utter = makeUtter(intro + " " + body, 1, 0.85);
+  speakUtterances = [warmup, utter];
   utter.onend = utter.onerror = () => {
     if (token !== speakToken) return;
     speakActive = false;
@@ -980,7 +999,11 @@ function speakCard(btn, intro, body){
   const startSpeaking = () => {
     if (token !== speakToken || !speakActive) return;
     speakStartTimer = null;
-    try { speechSynthesis.resume(); } catch (e) {}
+    // 말하기 직전에 resume()를 부르면 일부 기기에서 첫 음절이 잘리므로
+    // 부르지 않는다. 준비 음성과 본 음성을 같은 클릭 안에서 연달아
+    // 큐에 넣어야 기기가 순서대로 이어 읽는다.
+    wakeAudioOutput();
+    speechSynthesis.speak(warmup);
     speechSynthesis.speak(utter);
     // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
     clearInterval(speakResumeTimer);
@@ -1099,7 +1122,7 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
 </div>
 <script>
 (function(){
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
   var KEY='hinaAnbu_installHide';
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if(standalone) return;
