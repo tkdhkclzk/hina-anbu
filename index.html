@@ -812,20 +812,13 @@ let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에
 let speakResumeTimer = null;
 let speakStartTimer = null; // 여러 번 빠르게 눌렀을 때 마지막 클릭만 시작하게 한다
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
-// 음성 목록을 미리 불러와 둬야 첫 클릭에서 첫 말이 끊기지 않는다
-function loadKoreanVoice(){
-  if (!("speechSynthesis" in window)) return null;
-  const voices = speechSynthesis.getVoices() || [];
-  return voices.find(v => /^ko(-|_)/i.test(v.lang || "")) || null;
-}
+// 음성은 아까처럼 기기 기본 한국어 음성 그대로 쓴다.
+// 특정 음성을 골라 지정하면 기기마다 목소리가 달라져 버리므로 지정하지 않는다.
 function makeUtter(t, volume, rate){
   const u = new SpeechSynthesisUtterance(t);
-  const koVoice = loadKoreanVoice();
-  u.lang = "ko-KR"; u.rate = rate; u.volume = volume;
-  if (koVoice) u.voice = koVoice;
+  u.lang = "ko-KR"; u.rate = rate; u.volume = volume; u.pitch = 1;
   return u;
 }
-if ("speechSynthesis" in window) { loadKoreanVoice(); speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice); }
 function stopSpeaking(){
   speakToken++;
   speakActive = false;
