@@ -519,24 +519,24 @@ const HIDDEN_IMG_ITEMS=[
   // 초안 그림 쌍: a=원본, b=바뀐 그림. diffs 좌표는 그림 기준 0~1000, pts가 여러 개면 그중 하나를 눌러도 맞은 것으로 친다(사과처럼 여러 군데 생긴 차이).
   const DIFF_PAIRS=[
     {a:"diff1a.jpg",b:"diff1b.jpg",diffs:[ // 시골 마을: 해→달, 닭 한 마리 없음, 소나무 사과, 지붕 빨강, 항아리 추가
-      {key:"sun",pts:[[885,125]]},{key:"chicken",pts:[[495,840]]},
-      {key:"apples",pts:[[672,112],[755,200],[590,330],[805,360]]},
-      {key:"roof",pts:[[200,435]]},{key:"jar",pts:[[945,630]]}]},
+      {key:"sun",pts:[[880,120]]},{key:"chicken",pts:[[495,840]]},
+      {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]]},
+      {key:"roof",pts:[[185,440]]},{key:"jar",pts:[[945,630]]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
-      {key:"sun",pts:[[115,105]]},{key:"duck",pts:[[230,700]]},
+      {key:"sun",pts:[[110,110]]},{key:"duck",pts:[[225,705]]},
       {key:"sail",pts:[[635,680]]},{key:"cloud",pts:[[407,345]]},
-      {key:"fish",pts:[[370,880]]}]},
+      {key:"fish",pts:[[340,875]]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
-      {key:"sun",pts:[[772,105]]},{key:"cat",pts:[[840,800]]},
-      {key:"parasol",pts:[[360,235]]},{key:"watermelon",pts:[[210,470],[270,455]]},
-      {key:"cloud",pts:[[885,235]]}]},
+      {key:"sun",pts:[[775,115]]},{key:"cat",pts:[[840,800]]},
+      {key:"parasol",pts:[[360,235]]},{key:"watermelon",pts:[[215,475],[270,460]]},
+      {key:"cloud",pts:[[875,240]]}]},
     {a:"diff4a.jpg",b:"diff4b.jpg",diffs:[ // 바닷가: 해→달, 갈매기 한 마리 없음, 등대 줄무늬 파랑, 배 빨강, 조개 추가
-      {key:"sun",pts:[[120,110]]},{key:"gull",pts:[[755,250]]},
-      {key:"lighthouse",pts:[[900,425]]},{key:"boat",pts:[[400,600]]},
-      {key:"shell",pts:[[620,885]]}]},
+      {key:"sun",pts:[[105,105]]},{key:"gull",pts:[[745,255]]},
+      {key:"lighthouse",pts:[[900,425]]},{key:"boat",pts:[[385,600]]},
+      {key:"shell",pts:[[600,885]]}]},
     {a:"diff5a.jpg",b:"diff5b.jpg",diffs:[ // 기존 초안 쌍(3곳): 해→달, 닭 한 마리 없음, 소나무 사과
-      {key:"sun",pts:[[85,105]]},{key:"chicken",pts:[[790,790]]},
-      {key:"apples",pts:[[205,185],[398,175],[82,315]]}]}
+      {key:"sun",pts:[[75,100]]},{key:"chicken",pts:[[790,790]]},
+      {key:"apples",pts:[[190,180],[395,165],[80,330]]}]}
   ];
   let currentPairId=null;
   // 당일에 나온 그림 쌍은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
@@ -620,8 +620,9 @@ const HIDDEN_IMG_ITEMS=[
       diffList=shuffle(HIDDEN_IMG_ITEMS.slice(),rng).slice(0,total).map(o=>({key:o.key,part:"hidden",x:o.x,y:o.y,r:26}));
       hiddenNames=diffList.map(d=>HIDDEN_IMG_ITEMS.find(o=>o.key===d.key).name);
     }else{
-      // 그림 쌍의 차이 중 쉽게는 3곳을 랜덤으로, 어렵게는 5곳 전부를 찾는다
-      diffList=shuffle(pair.diffs.slice(),rng).slice(0,total);
+      // 쉽게는 3곳, 어렵게는 5곳을 찾으면 끝나지만, 그림에 보이는 차이는 전부 눌리게 한다.
+      // (예전에는 쉽게에서 3곳만 골라 나머지 보이는 차이를 눌러도 안 됐다)
+      diffList=shuffle(pair.diffs.slice(),rng);
     }
     const findTextEl=document.getElementById("findText");
     if(hidden){
@@ -638,7 +639,7 @@ const HIDDEN_IMG_ITEMS=[
     let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
     if(window.__anbu){window.__anbu.findFound=0;window.__anbu.findTotal=total;window.__anbu.findDone=false;}
     // 부분 판정: 각 틀린 부분의 눌림 지점들 중 가장 가까운 곳으로 판정 (집 굴뚝/문처럼 부분별 따로 인정)
-    const tapRange=hidden?32:(hardMode?48:60); // 어르신이 누르기 쉽게 판정 반경을 넉넉하게
+    const tapRange=hidden?40:(hardMode?56:68); // 어르신이 누르기 쉽게 판정 반경을 넉넉하게
     const diffPoints=diffList.map(d=>{
       if(hidden) return {key:d.key, pts:[[d.x/1000*400,d.y/1000*295]]};
       return {key:d.key, pts:d.pts.map(([px,py])=>[px/1000*400,py/1000*295])};
