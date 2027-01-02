@@ -714,7 +714,26 @@ try {
     return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8"/></filter><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#7a5a30" opacity=".06"/></pattern></defs><g filter="url(#handDrawn)"><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g></g><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/>${hits}</svg>`;
   }
   let currentDiff=null,currentFound=null,hintsLeft=3,gameStarted=false,gameDone=false,gameSeq=0;
-  function startGame(todayFixed){
+  // 시작·새 그림 때 위 그림+칸+아래 그림이 화면 정가운데 다 보이게 부드럽게 이동한다.
+  // 아래 고정 버튼(읽어주기·가족에게 보내기) 높이를 빼고 그 위쪽 영역의 가운데에 맞춘다.
+  function scrollFindToCenter(){
+    const wrap=document.getElementById("diffWrap");
+    if(!wrap) return;
+    // 버튼 크기·안내 글 변경이 화면에 반영된 뒤 위치를 재야 정확하다
+    requestAnimationFrame(()=>{
+      const rect=wrap.getBoundingClientRect();
+      const actions=document.querySelector(".actions");
+      const actionsH=actions?actions.getBoundingClientRect().height:0;
+      const visibleH=Math.max(0,window.innerHeight-actionsH);
+      // 그림 묶음이 보이는 영역보다 크면(시작 전 큰 빨간 칸 등) 위쪽을 맞춰
+      // 시작 칸이 보이게 하고, 시작을 누르면 작아진 칸 기준으로 다시 가운데로 맞춘다
+      const topGap=rect.height>=visibleH?8:Math.max(8,(visibleH-rect.height)/2);
+      const target=Math.max(0,window.scrollY+rect.top-topGap);
+      const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({top:target,behavior:reduceMotion?"auto":"smooth"});
+    });
+  }
+  function startGame(todayFixed,scrollToGame){
     gameSeq++;
     const rng=todayFixed?seeded(dayIndex*2654435761):null;
     document.getElementById("findTodayLabel").textContent=todayFixed?"들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
@@ -792,18 +811,19 @@ try {
         setTimeout(()=>mark.remove(),900);
       });
     });
+    if(scrollToGame) scrollFindToCenter();
   }
   function setMode(hard){
     hardMode=hard;
     easyBtn.classList.toggle("on",!hard);
     hardBtn.classList.toggle("on",hard);
-    startGame(false);
+    startGame(false,true);
   }
   easyBtn.addEventListener("click",()=>setMode(false));
   hardBtn.addEventListener("click",()=>setMode(true));
-  refreshBtn.addEventListener("click",()=>startGame(false));
-  againBtn.addEventListener("click",()=>startGame(false));
-  document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false));
+  refreshBtn.addEventListener("click",()=>startGame(false,true));
+  againBtn.addEventListener("click",()=>startGame(false,true));
+  document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false,true));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
     if(!gameStarted){msg.textContent="먼저 그림 사이 빨간 칸을 눌러 주세요.";return;}
@@ -815,7 +835,7 @@ try {
     msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
   });
   document.getElementById("findStartBtn").addEventListener("click",function(){
-    if(gameDone||this.textContent.indexOf("축하해요")>=0){gameDone=false;startGame(false);return;}
+    if(gameDone||this.textContent.indexOf("축하해요")>=0){gameDone=false;startGame(false,true);return;}
     if(gameStarted) return;
     gameStarted=true;
     var m=this.textContent.match(/(\d+)곳/);this.innerHTML='🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">'+(m?m[1]:"3")+"곳</span>";
@@ -826,6 +846,7 @@ try {
     this.style.cursor="default";
     document.getElementById("findText").textContent="위·아래 그림에서 다른 곳을 눌러 보세요.";
     msg.textContent="";
+    scrollFindToCenter();
   });
   startGame(false); // 그림은 처음부터 보이게, 시작 버튼을 눌러야 찾을 수 있음
 })();
