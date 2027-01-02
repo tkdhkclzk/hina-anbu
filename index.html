@@ -520,7 +520,7 @@ try {
 
 
 
-// 틀린그림찾기: 초안 그림체로 만든 그림 쌍(diff1a/b.jpg 등)을 위·아래로 보여준다. 그림 쌍은 랜덤으로 나오고, 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않는다. 같은 그림이라도 틀린 곳 조합·새 물건·좌우·위아래가 매번 달라 패턴이 반복되지 않는다. 기본 쉽게(3곳), 어렵게 버튼(5곳).
+// 틀린그림찾기: 초안 그림체로 만든 그림 쌍(diff1a/b.jpg 등)을 위·아래로 보여준다. 그림 쌍은 랜덤으로 나오고, 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않는다. 같은 그림이라도 틀린 곳 조합·좌우·위아래가 매번 달라 패턴이 반복되지 않는다. 기본 쉽게(3곳), 어렵게 버튼(5곳).
 (function(){
   const boxTop=document.getElementById("findSceneTop"), boxBottom=document.getElementById("findSceneBottom");
   const easyBtn=document.getElementById("findEasyBtn"), hardBtn=document.getElementById("findHardBtn");
@@ -545,23 +545,23 @@ const HIDDEN_IMG_ITEMS=[
     {a:"diff1a.jpg",b:"diff1b.jpg",diffs:[ // 시골 마을: 해→달, 닭 한 마리 없음, 소나무 사과, 지붕 빨강, 항아리 추가
       {key:"sun",pts:[[880,120]],mask:[880,130,95,105]},{key:"chicken",pts:[[495,840]],mask:[495,860,65,80]},
       {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]],masks:[[680,120,48,48],[760,215,48,48],[585,340,48,48],[810,390,48,48]]},
-      {key:"roof",pts:[[185,440]],mask:[193,456,195,75]},{key:"jar",pts:[[945,630]],mask:[880,640,115,95]}]},
+      {key:"roof",pts:[[185,440]],mask:[193,456,195,75]},{key:"jar",pts:[[945,630]],mask:[880,640,115,95]}],extras:[{key:"x-cloud",src:[285,80,75,38],dst:[500,88]},{key:"x-flower",src:[600,825,42,42],dst:[455,875]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
       {key:"sun",pts:[[118,112]],mask:[118,118,85,100]},{key:"duck",pts:[[234,736]],mask:[235,736,70,60]},
       // 돛 전체와 양쪽 그림의 배 몸통 어디를 눌러도 맞은 것으로 친다.
       {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]],mask:[633,715,85,135]},{key:"cloud",pts:[[414,363]],mask:[414,362,65,45]},
-      {key:"fish",pts:[[371,903]],mask:[371,903,55,40]}]},
+      {key:"fish",pts:[[371,903]],mask:[371,903,55,40]}],extras:[{key:"x-duck",src:[340,781,58,42],dst:[430,850]},{key:"x-cloud",src:[500,135,78,40],dst:[760,220]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
       {key:"sun",pts:[[775,115]],mask:[820,130,105,95]},{key:"cat",pts:[[840,800]],mask:[840,840,85,115]},
       {key:"parasol",pts:[[360,235]],mask:[365,260,225,105]},{key:"watermelon",pts:[[215,475],[270,460]],mask:[240,480,110,85]},
-      {key:"cloud",pts:[[875,240]],mask:[875,245,105,60]}]},
+      {key:"cloud",pts:[[875,240]],mask:[875,245,105,60]}],extras:[{key:"x-cloud",src:[180,95,85,45],dst:[600,180]},{key:"x-basket",src:[310,800,48,55],dst:[760,800]}]},
     {a:"diff4a.jpg",b:"diff4b.jpg",diffs:[ // 바닷가: 해→달, 갈매기 한 마리 없음, 등대 줄무늬 파랑, 배 빨강, 조개 추가
       {key:"sun",pts:[[105,105]],mask:[120,122,90,105]},{key:"gull",pts:[[745,255]],mask:[745,270,70,45]},
       {key:"lighthouse",pts:[[900,425]],mask:[900,425,70,150]},{key:"boat",pts:[[385,600]],mask:[385,610,95,65]},
-      {key:"shell",pts:[[600,885]],mask:[650,895,85,70]}]},
+      {key:"shell",pts:[[600,885]],mask:[650,895,85,70]}],extras:[{key:"x-gull",src:[675,125,60,30],dst:[480,220]},{key:"x-shell",src:[285,840,60,55],dst:[690,885]}]},
     {a:"diff5a.jpg",b:"diff5b.jpg",diffs:[ // 기존 초안 쌍(3곳): 해→달, 닭 한 마리 없음, 소나무 사과
       {key:"sun",pts:[[75,100]],mask:[95,120,85,105]},{key:"chicken",pts:[[790,790]],mask:[790,800,70,85]},
-      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[190,180,48,48],[395,165,48,48],[80,330,48,48]]}]}
+      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[190,180,48,48],[395,165,48,48],[80,330,48,48]]}],extras:[{key:"x-flower",src:[55,875,55,55],dst:[645,905]},{key:"x-chicken",src:[633,825,50,60],dst:[770,825]}]}
   ];
   let currentPairId=null;
   // 당일에 나온 그림 쌍은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
@@ -573,43 +573,20 @@ const HIDDEN_IMG_ITEMS=[
       const raw=JSON.parse(localStorage.getItem(PAIR_SEEN_KEY)||"null");
       if(raw&&raw.date===todayStr()&&Array.isArray(raw.ids)) seen=raw.ids.filter(n=>Number.isInteger(n)&&n>=0&&n<DIFF_PAIRS.length);
     }catch(e){}
-    let avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>DIFF_PAIRS[i].diffs.length>=need&&!seen.includes(i));
+    let avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>(DIFF_PAIRS[i].diffs.length+(DIFF_PAIRS[i].extras||[]).length)>=need&&!seen.includes(i));
     if(!avail.length){ // 오늘 다 나왔으면 기록을 비우고 다시 뽑는다
-      seen=[]; avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>DIFF_PAIRS[i].diffs.length>=need);
+      seen=[]; avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>(DIFF_PAIRS[i].diffs.length+(DIFF_PAIRS[i].extras||[]).length)>=need);
     }
     const id=avail[Math.floor(Math.random()*avail.length)];
     seen.push(id);
     try{ localStorage.setItem(PAIR_SEEN_KEY,JSON.stringify({date:todayStr(),ids:seen})); }catch(e){}
     return id;
   }
-  // 매번 다른 패턴: 그림 쌍 5개만으로는 해·닭 같은 틀린 곳이 반복돼서,
-  // ① 틀린 곳 중 일부만 실제로 다르게 보이게 하고(나머지는 위 그림 조각으로 덮어 같게 만듦)
-  // ② 새 물건(풍선·연·나비 등)을 한쪽 그림에만 랜덤 위치로 넣고
-  // ③ 좌우 뒤집기·위아래 바꾸기·색감 바꾸기를 섞는다. 조합이 수백 가지라 같은 패턴이 잘 안 나온다.
+  // 매번 다른 패턴: 코드로 그린 물건은 쓰지 않는다. 기존 그림 쌍의 틀린 곳 조합을 랜덤으로 고르고,
+  // 같은 그림 안에 이미 있는 구름·꽃·오리·바구니·갈매기·조개·닭 조각을 다른 자리에 복사해 틀린 곳을 추가한다.
+  // 좌우 뒤집기·위아래 바꾸기·색감 바꾸기도 섞여 조합이 수백 가지라 같은 패턴이 잘 안 나온다.
   let currentPattern=null;
-  const PATTERN_SEEN_KEY="hina-anbu-diff-patterns-v1";
-  const OVERLAY_DEFS=[
-    {type:"balloon",yMin:140,yMax:320},{type:"kite",yMin:140,yMax:320},
-    {type:"bird",yMin:130,yMax:300},{type:"rainbow",yMin:150,yMax:330},
-    {type:"star",yMin:120,yMax:280},{type:"butterfly",yMin:280,yMax:640},
-    {type:"flower",yMin:720,yMax:870},{type:"mushroom",yMin:720,yMax:870},
-    {type:"apple",yMin:700,yMax:860}
-  ];
-  function overlayArt(type){
-    const o='stroke="#3a2a1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
-    switch(type){
-      case "balloon":return `<ellipse cx="0" cy="-12" rx="17" ry="21" fill="#e63946" ${o}/><ellipse cx="-6" cy="-20" rx="5" ry="8" fill="#ffb3ba"/><path d="M-4 8 L4 8 L0 15 Z" fill="#b71c1c" ${o}/><path d="M0 15 Q-7 24 0 33 Q7 40 0 47" fill="none" ${o}/>`;
-      case "kite":return `<path d="M0 -26 L19 0 L0 30 L-19 0 Z" fill="#4dabf7" ${o}/><path d="M0 -26 L19 0 L0 0 Z" fill="#ffd43b"/><path d="M0 0 L-19 0 L0 30 Z" fill="#ff8787"/><path d="M0 30 Q-8 40 2 47" fill="none" ${o}/><path d="M-6 38 l7 4 l-8 3 Z M-2 45 l7 3 l-7 4 Z" fill="#e63946" ${o}/>`;
-      case "bird":return `<path d="M-22 6 Q-30 -4 -24 -12 L-8 -4 Q2 -18 16 -12 Q28 -6 24 4 Q18 16 0 16 Q-16 16 -22 6 Z" fill="#74c0fc" ${o}/><path d="M-8 0 Q2 -12 14 -6 Q6 6 -6 8 Z" fill="#1971c2" ${o}/><circle cx="15" cy="-7" r="2.6" fill="#222"/><path d="M23 -8 L33 -4 L23 0 Z" fill="#ffa94d" ${o}/>`;
-      case "rainbow":return `<path d="M-30 16 A30 30 0 0 1 30 16" fill="none" stroke="#e63946" stroke-width="7"/><path d="M-22 16 A22 22 0 0 1 22 16" fill="none" stroke="#ffd43b" stroke-width="7"/><path d="M-14 16 A14 14 0 0 1 14 16" fill="none" stroke="#51cf66" stroke-width="7"/><ellipse cx="-30" cy="17" rx="11" ry="7" fill="#fff" ${o}/><ellipse cx="30" cy="17" rx="11" ry="7" fill="#fff" ${o}/>`;
-      case "star":return `<path d="M0 -26 L7 -8 L26 -8 L11 4 L16 23 L0 12 L-16 23 L-11 4 L-26 -8 L-7 -8 Z" fill="#ffd43b" ${o}/><circle cx="-4" cy="0" r="2.2" fill="#222"/><circle cx="5" cy="0" r="2.2" fill="#222"/><path d="M-4 7 Q1 11 6 7" fill="none" ${o}/>`;
-      case "butterfly":return `<ellipse cx="-15" cy="-10" rx="15" ry="11" fill="#b197fc" ${o} transform="rotate(-28 -15 -10)"/><ellipse cx="15" cy="-10" rx="15" ry="11" fill="#ffa8c5" ${o} transform="rotate(28 15 -10)"/><ellipse cx="-13" cy="10" rx="12" ry="9" fill="#ffa8c5" ${o} transform="rotate(24 -13 10)"/><ellipse cx="13" cy="10" rx="12" ry="9" fill="#b197fc" ${o} transform="rotate(-24 13 10)"/><ellipse cx="0" cy="0" rx="4.5" ry="17" fill="#5f3dc4" ${o}/><path d="M-2 -16 Q-10 -26 -16 -27 M2 -16 Q10 -26 16 -27" fill="none" ${o}/>`;
-      case "flower":return `<path d="M0 8 L0 34" fill="none" stroke="#2b8a3e" stroke-width="4"/><path d="M0 24 Q-16 16 -18 4 Q-4 6 0 18 Q6 4 19 3 Q17 17 0 24" fill="#51cf66" ${o}/><g fill="#ff8fab" ${o}><circle cx="0" cy="-20" r="10"/><circle cx="-14" cy="-9" r="10"/><circle cx="14" cy="-9" r="10"/><circle cx="-9" cy="5" r="10"/><circle cx="9" cy="5" r="10"/></g><circle cx="0" cy="-8" r="8" fill="#ffd43b" ${o}/>`;
-      case "mushroom":return `<path d="M-24 2 A24 20 0 0 1 24 2 Q12 9 0 9 Q-12 9 -24 2 Z" fill="#e63946" ${o}/><circle cx="-11" cy="-8" r="4.5" fill="#fff"/><circle cx="6" cy="-14" r="5.5" fill="#fff"/><circle cx="14" cy="-3" r="3.6" fill="#fff"/><path d="M-8 8 L-6 28 Q0 33 7 28 L8 8 Q0 12 -8 8 Z" fill="#fff4e0" ${o}/>`;
-      case "apple":return `<path d="M0 -8 Q-4 -20 6 -27 Q14 -18 4 -9" fill="#51cf66" ${o}/><path d="M0 -10 Q0 -20 4 -25" fill="none" ${o}/><path d="M0 -6 Q-18 -18 -24 2 Q-27 24 -8 31 Q0 34 8 31 Q27 24 24 2 Q18 -18 0 -6 Z" fill="#e63946" ${o}/><ellipse cx="-11" cy="4" rx="5" ry="9" fill="#ffb3ba" transform="rotate(-18 -11 4)"/>`;
-    }
-    return "";
-  }
+  const PATTERN_SEEN_KEY="hina-anbu-diff-patterns-v2";
   function makePattern(pair,pairId){
     const filters=["","saturate(1.18)","sepia(.22) saturate(1.15)","hue-rotate(-10deg) saturate(1.1)","brightness(1.06) saturate(1.08)"];
     let seen=[];
@@ -619,30 +596,17 @@ const HIDDEN_IMG_ITEMS=[
     }catch(e){}
     let pattern=null;
     for(let attempt=0;attempt<30;attempt++){
-      // 새 물건 3개를 서로·기존 틀린 곳과 겹치지 않는 랜덤 위치에 둔다.
-      const overlays=[];
-      for(const def of shuffle(OVERLAY_DEFS.slice())){
-        if(overlays.length>=3) break;
-        let placed=null;
-        for(let t=0;t<90&&!placed;t++){
-          const x=110+Math.random()*780, y=def.yMin+Math.random()*(def.yMax-def.yMin);
-          const dMin=t<45?175:140, oMin=t<45?205:165; // 자리가 좁으면 간격을 조금 줄여서라도 3개를 채운다
-          const farFromDiffs=pair.diffs.every(d=>d.pts.every(([px,py])=>Math.hypot(x-px,(y-py)*0.74)>dMin));
-          const farFromOthers=overlays.every(o=>Math.hypot(x-o.x,(y-o.y)*0.74)>oMin);
-          if(farFromDiffs&&farFromOthers) placed={key:"ov-"+def.type,type:def.type,x:Math.round(x),y:Math.round(y),side:Math.random()<0.5?"top":"bottom",pts:[[Math.round(x),Math.round(y)]]};
-        }
-        if(placed) overlays.push(placed);
-      }
-      // 찾을 순서: 기존 틀린 곳 1개 + 새 물건 1개를 앞에 보장하고 나머지는 랜덤 섞기.
-      // 쉽게는 앞 3개, 어렵게는 앞 5개가 실제 틀린 곳이 된다.
+      // 기존 그림 조각 복사본 2개를 한쪽 그림에만 넣는다.
+      const extras=(pair.extras||[]).map(o=>({key:o.key,src:o.src,dst:o.dst,side:Math.random()<0.5?"top":"bottom"}));
+      // 찾을 순서: 기존 틀린 곳 1개 + 그림 조각 1개를 앞에 보장하고 나머지는 랜덤 섞기.
       const origKeys=shuffle(pair.diffs.map(d=>d.key));
-      const ovKeys=shuffle(overlays.map(o=>o.key));
-      const rest=shuffle(origKeys.slice(1).concat(ovKeys.slice(1)));
-      const order=[origKeys[0],ovKeys[0]].filter(Boolean).concat(rest);
+      const exKeys=shuffle(extras.map(o=>o.key));
+      const rest=shuffle(origKeys.slice(1).concat(exKeys.slice(1)));
+      const order=[origKeys[0],exKeys[0]].filter(Boolean).concat(rest);
       pattern={pairId,flip:Math.random()<0.5,swap:Math.random()<0.5,
-        filter:filters[Math.floor(Math.random()*filters.length)],overlays,order};
+        filter:filters[Math.floor(Math.random()*filters.length)],extras,order};
       pattern.key=[pairId,pattern.flip?1:0,pattern.swap?1:0,order.join(","),
-        overlays.map(o=>o.type+o.x+"_"+o.y+o.side).join(",")].join("|");
+        extras.map(o=>o.key+o.side).join(",")].join("|");
       if(!seen.includes(pattern.key)) break;
     }
     seen.push(pattern.key);
@@ -671,14 +635,23 @@ const HIDDEN_IMG_ITEMS=[
         `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><g filter="url(#${fid})">${shapes}</g></mask>`;
       patches+=`<image href="${opts.patchFile}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle} mask="url(#${mid})"/>`;
     });
-    const overlayArtSvg=(opts.overlays||[]).map(o=>
-      `<g transform="translate(${fx(o.x)/1000*400} ${o.y/1000*295})${flip?" scale(-1 1)":""}">${overlayArt(o.type)}</g>`).join("");
+    // 추가 틀린 곳은 코드로 그리지 않고, 같은 그림(a) 안의 조각을 그대로 복사해 다른 자리에 붙인다.
+    const extraSvg=(opts.extras||[]).map((o,i)=>{
+      const [scx,scy,srx,sry]=o.src, [dx,dy]=o.dst;
+      const fid="xblur"+opts.uid+"_"+i, mid="xmsk"+opts.uid+"_"+i;
+      const ecx=fx(dx)/1000*400, ecy=dy/1000*295, erx=srx/1000*400, ery=sry/1000*295;
+      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`+
+        `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><ellipse cx="${ecx.toFixed(1)}" cy="${ecy.toFixed(1)}" rx="${erx.toFixed(1)}" ry="${ery.toFixed(1)}" fill="#fff" filter="url(#${fid})"/></mask>`;
+      const tx=flip?(fx(dx)+scx)/1000*400:(dx-scx)/1000*400, ty=(dy-scy)/1000*295;
+      const tr=`translate(${tx.toFixed(1)} ${ty.toFixed(1)})${flip?" scale(-1 1)":""}`;
+      return `<image href="${opts.extraFile}" x="0" y="0" width="400" height="295" preserveAspectRatio="none" transform="${tr}"${imgStyle} mask="url(#${mid})"/>`;
+    }).join("");
     const hits=list.map(d=>{
       const [mx,my]=[d.pts[0][0]/1000*400,d.pts[0][1]/1000*295];
       const circles=d.pts.map(([px,py])=>`<circle class="hit" cx="${px/1000*400}" cy="${py/1000*295}" r="40"/>`).join("");
       return `<g class="diff-el" data-i="${d.key}" role="button" aria-label="틀린 곳">${circles}<circle class="marker" cx="${mx}" cy="${my}" r="30"/></g>`;
     }).join("");
-    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs><image href="${file}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle}/>${patches}${overlayArtSvg}${hits}</svg>`;
+    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs><image href="${file}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle}/>${patches}${extraSvg}${hits}</svg>`;
   }
   function hiddenImgSVG(list){
     const hits=list.map(d=>`<g class="diff-el" data-i="${d.key}" role="button" aria-label="숨은그림"><circle class="hit" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="34"/><circle class="marker" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="26"/></g>`).join("");
@@ -733,7 +706,7 @@ const HIDDEN_IMG_ITEMS=[
     // 쉽게/어렵게만 바꿀 때는 지금 그림 쌍을 유지하되, 어렵게인데 차이 3곳짜리 쌍이면 새로 뽑는다.
     let pair=null;
     if(currentKind!=="hidden"){
-      if(!(keepKind&&currentPairId!==null&&DIFF_PAIRS[currentPairId].diffs.length>=(hardMode?5:3))) currentPairId=pickPairId();
+      if(!(keepKind&&currentPairId!==null&&(DIFF_PAIRS[currentPairId].diffs.length+(DIFF_PAIRS[currentPairId].extras||[]).length)>=(hardMode?5:3))) currentPairId=pickPairId();
       pair=DIFF_PAIRS[currentPairId];
     }
     const hidden=currentKind==="hidden";
@@ -759,8 +732,8 @@ const HIDDEN_IMG_ITEMS=[
       pair.diffs.forEach(d=>{
         if(activeKeys.has(d.key)) diffList.push({key:d.key,pts:d.pts.map(([px,py])=>[fx(px),py])});
       });
-      currentPattern.overlays.forEach(o=>{
-        if(activeKeys.has(o.key)) diffList.push({key:o.key,pts:[[fx(o.x),o.y]]});
+      currentPattern.extras.forEach(o=>{
+        if(activeKeys.has(o.key)) diffList.push({key:o.key,pts:[[fx(o.dst[0]),o.dst[1]]]});
       });
       diffList=shuffle(diffList,rng);
     }
@@ -781,10 +754,10 @@ const HIDDEN_IMG_ITEMS=[
       const pat=currentPattern, activeKeys=new Set(pat.order.slice(0,total));
       const topFile=pat.swap?pair.b:pair.a, bottomFile=pat.swap?pair.a:pair.b;
       const inactive=pair.diffs.filter(d=>!activeKeys.has(d.key));
-      const ovTop=pat.overlays.filter(o=>activeKeys.has(o.key)&&o.side==="top");
-      const ovBottom=pat.overlays.filter(o=>activeKeys.has(o.key)&&o.side==="bottom");
-      boxTop.innerHTML=pairImgSVG(topFile,diffList,{flip:pat.flip,filter:pat.filter,overlays:ovTop,uid:gameSeq+"t"});
-      boxBottom.innerHTML=pairImgSVG(bottomFile,diffList,{flip:pat.flip,filter:pat.filter,overlays:ovBottom,inactive,patchFile:topFile,uid:gameSeq+"b"});
+      const exTop=pat.extras.filter(o=>activeKeys.has(o.key)&&o.side==="top");
+      const exBottom=pat.extras.filter(o=>activeKeys.has(o.key)&&o.side==="bottom");
+      boxTop.innerHTML=pairImgSVG(topFile,diffList,{flip:pat.flip,filter:pat.filter,extras:exTop,extraFile:pair.a,uid:gameSeq+"t"});
+      boxBottom.innerHTML=pairImgSVG(bottomFile,diffList,{flip:pat.flip,filter:pat.filter,extras:exBottom,extraFile:pair.a,inactive,patchFile:topFile,uid:gameSeq+"b"});
     }
     let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
     renderHiddenTargets();
