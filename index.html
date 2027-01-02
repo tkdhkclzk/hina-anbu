@@ -452,6 +452,7 @@ const proverb = PROVERBS[((dayIndex % PROVERBS.length) + PROVERBS.length) % PROV
 const tip = TIPS[((dayIndex % TIPS.length) + TIPS.length) % TIPS.length];
 const DAYS = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const dateStr = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}`;
+const speakDateStr = `${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}`;
 document.getElementById("dateText").textContent = dateStr;
 document.getElementById("proverbText").textContent = proverb[0];
 document.getElementById("proverbMeaning").textContent = proverb[1];
@@ -523,9 +524,10 @@ const HIDDEN_IMG_ITEMS=[
       {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]]},
       {key:"roof",pts:[[185,440]]},{key:"jar",pts:[[945,630]]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
-      {key:"sun",pts:[[110,110]]},{key:"duck",pts:[[225,705]]},
-      {key:"sail",pts:[[635,680]]},{key:"cloud",pts:[[407,345]]},
-      {key:"fish",pts:[[340,875]]}]},
+      {key:"sun",pts:[[118,112]]},{key:"duck",pts:[[234,736]]},
+      // 돛 전체와 양쪽 그림의 배 몸통 어디를 눌러도 맞은 것으로 친다.
+      {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]]},{key:"cloud",pts:[[414,363]]},
+      {key:"fish",pts:[[371,903]]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
       {key:"sun",pts:[[775,115]]},{key:"cat",pts:[[840,800]]},
       {key:"parasol",pts:[[360,235]]},{key:"watermelon",pts:[[215,475],[270,460]]},
@@ -644,20 +646,39 @@ const HIDDEN_IMG_ITEMS=[
       if(hidden) return {key:d.key, pts:[[d.x/1000*400,d.y/1000*295]]};
       return {key:d.key, pts:d.pts.map(([px,py])=>[px/1000*400,py/1000*295])};
     });
+    // 어느 그림을 눌러도 맞음/틀림을 누른 자리에 바로 크게 보여준다.
+    function showTapFeedback(svg,x,y,correct,label){
+      const color=correct?"#1b8a3c":"#d40000";
+      const badgeX=Math.min(348,Math.max(52,x));
+      const badgeY=y>52?y-38:y+42;
+      const mark=document.createElementNS("http://www.w3.org/2000/svg","g");
+      mark.setAttribute("pointer-events","none");
+      const symbol=correct
+        ? `<path d="M${x-11} ${y} L${x-3} ${y+9} L${x+13} ${y-11}" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+        : `<path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="${color}" stroke-width="6" stroke-linecap="round"/>`;
+      mark.innerHTML=`<circle cx="${x}" cy="${y}" r="21" fill="rgba(255,255,255,.88)" stroke="${color}" stroke-width="5"/>${symbol}`+
+        `<rect x="${badgeX-50}" y="${badgeY-17}" width="100" height="34" rx="17" fill="${color}"/>`+
+        `<text x="${badgeX}" y="${badgeY+7}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${label}</text>`;
+      svg.appendChild(mark);
+      setTimeout(()=>mark.remove(),1400);
+    }
     (hidden?[boxTop]:[boxTop,boxBottom]).forEach(box=>{
       const svg=box.querySelector("svg");
       if(!svg) return;
-      svg.addEventListener("pointerdown",ev=>{
-        if(!gameStarted) return; // 시작 전에는 스크롤하다 눌려도 동그라미가 처지지 않게
+      let tapStart=null;
+      svg.addEventListener("pointerdown",ev=>{ tapStart={x:ev.clientX,y:ev.clientY}; });
+      svg.addEventListener("pointercancel",()=>{ tapStart=null; });
+      // 스크롤하려고 끈 움직임은 빼고, 가볍게 누른 경우에만 판정한다.
+      svg.addEventListener("pointerup",ev=>{
+        if(!tapStart) return;
+        const moved=Math.hypot(ev.clientX-tapStart.x,ev.clientY-tapStart.y);
+        tapStart=null;
+        if(moved>14) return;
         const r=svg.getBoundingClientRect();
         if(!r.width||!r.height) return;
         const x=(ev.clientX-r.left)/r.width*400, y=(ev.clientY-r.top)/r.height*295;
-        // 눌렀다는 반응을 바로 보여준다 (연한 동그라미)
-        const tap=document.createElementNS("http://www.w3.org/2000/svg","circle");
-        tap.setAttribute("cx",x); tap.setAttribute("cy",y); tap.setAttribute("r","14");
-        tap.setAttribute("fill","rgba(214,69,69,.18)"); tap.setAttribute("stroke","#d64545");
-        tap.setAttribute("stroke-width","3"); tap.setAttribute("pointer-events","none");
-        svg.appendChild(tap); setTimeout(()=>tap.remove(),450);
+        // 시작 칸을 누르기 전에 그림부터 눌러도 바로 시작해서 맞음/틀림을 보여준다.
+        if(!gameStarted&&!gameDone) beginFinding();
         let best=null, bestDist=Infinity;
         diffPoints.forEach(d=>{
           d.pts.forEach(([ax,ay])=>{
@@ -666,22 +687,18 @@ const HIDDEN_IMG_ITEMS=[
           });
         });
         if(best!==null && bestDist<=tapRange){
-          if(foundSet.has(best)){msg.textContent="이미 찾은 곳이에요.";return;}
+          showTapFeedback(svg,x,y,true,"맞았어요!");
+          if(foundSet.has(best)){msg.textContent="맞았어요! 이미 찾은 곳이에요.";return;}
           foundSet.add(best); found++;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · ${remainLabel(total-found)}`;
           if(found>=total){gameDone=true;gameStarted=false;var sb2=document.getElementById("findStartBtn");if(sb2){sb2.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb2.classList.remove("small");sb2.disabled=false;sb2.removeAttribute("disabled");sb2.style.background="#2e7d32";sb2.style.opacity="1";sb2.style.cursor="pointer";}msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
-          else msg.textContent=hidden?`잘 찾으셨어요! 숨은그림 ${total-found}개 남았어요.`:`잘 찾으셨어요! 틀린 곳 ${total-found}곳`;
+          else msg.textContent=hidden?`맞았어요! 숨은그림 ${total-found}개 남았어요.`:`맞았어요! 틀린 곳 ${total-found}곳 남았어요.`;
           return;
         }
-        if(hidden){msg.textContent="괜찮아요. 천천히 다시 찾아보세요.";return;}
-        const mark=document.createElementNS("http://www.w3.org/2000/svg","g");
-        mark.setAttribute("pointer-events","none");
-        mark.innerHTML=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#8a6a4a" stroke-width="4" opacity=".7"/><path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="#8a6a4a" stroke-width="4" opacity=".7"/>`;
-        svg.appendChild(mark);
-        msg.textContent="거긴 아니에요. 다시 비교해 보세요.";
-        setTimeout(()=>mark.remove(),900);
+        showTapFeedback(svg,x,y,false,"틀렸어요!");
+        msg.textContent=hidden?"틀렸어요. 천천히 다시 찾아보세요.":"틀렸어요. 다시 비교해 보세요.";
       });
     });
     if(autoStart) beginFinding();
@@ -829,10 +846,10 @@ async function shareCard(btn, title, text){
   setTimeout(() => { btn.innerHTML = original; }, 3000);
 }
 document.getElementById("proverbVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `${dateStr}. 오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
+  speakCard(ev.currentTarget, `${speakDateStr}. 오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
 });
 document.getElementById("tipVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `${dateStr}. 오늘의 생활 상식. ${tip}`);
+  speakCard(ev.currentTarget, `${speakDateStr}. 오늘의 생활 상식. ${tip}`);
 });
 document.getElementById("proverbShareBtn").addEventListener("click", (ev) => {
   shareCard(ev.currentTarget, "히나안부 오늘의 속담",
