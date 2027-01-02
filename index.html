@@ -17,7 +17,7 @@
   body {
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     background: #fff8ec; color: #1a1a1a; line-height: 1.6;
-    font-size: 24px; padding: 20px 16px 190px; overflow-x: hidden;
+    font-size: 24px; padding: 20px 16px 96px; overflow-x: hidden;
   }
   main { max-width: 720px; margin: 0 auto; }
   header { text-align: center; padding: 16px 0 8px; }
@@ -50,36 +50,33 @@
     .weather-guide { font-size: 24px; }
   }
   footer { text-align: center; font-size: 24px; color: #555; padding: 12px 0; word-break: keep-all; }
-  .actions {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    background: #fff8ec; border-top: 3px solid #e8d5b5;
-    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-    display: flex; gap: 14px; justify-content: center;
+  /* 카드별 읽어주기·가족에게 보내기: 카드 안에서 두 버튼 나란히 크게 */
+  .card-actions { display: flex; gap: 12px; margin-top: 22px; }
+  .card-actions button {
+    flex: 1 1 0; min-width: 0; max-width: none; min-height: 84px;
+    font-size: 28px; overflow-wrap: anywhere;
   }
-  button {
-    font-family: inherit; font-size: 30px; font-weight: 700;
-    min-height: 84px; border-radius: 20px; cursor: pointer;
-    flex: 1; max-width: 340px; padding: 12px 8px; line-height: 1.3;
-  }
-  #voiceBtn { background: #8a4b00; color: #ffffff; border: 3px solid #8a4b00; }
-  #shareBtn {
+  .voice-btn { background: #8a4b00; color: #ffffff; border: 3px solid #8a4b00; }
+  .share-btn {
     background: #ffffff; color: #8a4b00; border: 3px solid #8a4b00;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center;
   }
   /* 모바일: 가족에게 / 보내기 두 줄 모두 버튼 정가운데, PC 넓은 화면: 한 줄 */
-  #shareBtn .share-line {
+  .share-btn .share-line {
     display: block; width: 100%; margin: 0 auto;
     text-align: center; align-self: center;
   }
   @media (max-width: 480px) {
+    .card-actions { gap: 10px; }
+    .card-actions button { font-size: 25px; }
     /* 첫 줄 이모지 너비만큼 둘째 줄을 오른쪽으로 밀어
        '보내기'가 이모지를 뺀 '가족에게' 글자 한가운데 아래 오게 한다 */
-    #shareBtn .share-line:last-child { padding-left: 1.4em; }
+    .share-btn .share-line:last-child { padding-left: 1.4em; }
   }
   @media (min-width: 481px) {
-    #shareBtn { max-width: 400px; white-space: nowrap; flex-direction: row; gap: 0.35em; }
-    #shareBtn .share-line { display: inline; width: auto; margin: 0; }
+    .share-btn { white-space: nowrap; flex-direction: row; gap: 0.35em; }
+    .share-btn .share-line { display: inline; width: auto; margin: 0; }
   }
   button:focus-visible { outline: 5px solid #1a73e8; outline-offset: 3px; }
   /* 옛날 신문 숨은그림찾기 느낌 */
@@ -151,13 +148,13 @@
   .weather-days{grid-template-columns:repeat(2,minmax(0,1fr))}
   .weather-day{min-width:0}
   .weather-cond,.weather-temp{overflow-wrap:anywhere}
-  .actions button,.find-diff button{min-width:0;overflow-wrap:anywhere}
+  .card-actions button,.find-diff button{min-width:0;overflow-wrap:anywhere}
   .diff-count{max-width:100%}
   .scene-box,.diff-panel,.diff-wrap{min-width:0;max-width:100%}
   #findMsg{text-align:center}
   #findRefreshBtn,#findAgainBtn{padding:12px 10px;overflow-wrap:anywhere;white-space:normal}
   @media(max-width:480px){
-    body{padding:16px 12px 190px}
+    body{padding:16px 12px 96px}
     section{padding:24px 18px}
     h1{font-size:clamp(30px,9.2vw,38px)}
     .brand{font-size:25px}
@@ -170,7 +167,6 @@
     .diff-count{font-size:32px}
     .diff-count strong{font-size:42px}
     #findRefreshBtn,#findAgainBtn{font-size:28px}
-    .actions{padding:12px 10px calc(12px + env(safe-area-inset-bottom));gap:10px}
   }
 
   /* 매일 방문: 작은 실천·도장판·힌트 */
@@ -215,10 +211,10 @@
     .find-start-bar{grid-column:1/-1;grid-row:2}
   }
   /* 틀린그림 한 화면 자동 조정: 그림 비율(400x295)에 맞춰 화면 높이에 따라 너비를 줄인다.
-     위 그림+시작 칸+아래 그림이 스크롤 없이 한 화면에 들어오고, 아래 고정 버튼 자리도 남긴다. */
+     위 그림+시작 칸+아래 그림이 스크롤 없이 한 화면에 들어오게 한다. 아래 고정 버튼 바는 없어서 여백만 남긴다. */
   .diff-wrap{
-    width:min(100%, max(300px, calc((100vh - 175px) * 0.678)));
-    width:min(100%, max(300px, calc((100dvh - 175px) * 0.678)));
+    width:min(100%, max(300px, calc((100vh - 110px) * 0.678)));
+    width:min(100%, max(300px, calc((100dvh - 110px) * 0.678)));
     margin-left:auto; margin-right:auto;
   }
   @media(max-height:720px){
@@ -228,8 +224,8 @@
   @media(min-width:900px){
     /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게 */
     .diff-wrap{
-      width:min(1280px, 100%, max(640px, calc((100vh - 175px) * 2.712)));
-      width:min(1280px, 100%, max(640px, calc((100dvh - 175px) * 2.712)));
+      width:min(1280px, 100%, max(640px, calc((100vh - 110px) * 2.712)));
+      width:min(1280px, 100%, max(640px, calc((100dvh - 110px) * 2.712)));
     }
   }
 </style>
@@ -247,11 +243,19 @@
     <div class="label">🌿 오늘의 속담</div>
     <p class="big" id="proverbText"></p>
     <p class="text" id="proverbMeaning" style="margin-top:14px"></p>
+    <div class="card-actions">
+      <button id="proverbVoiceBtn" class="voice-btn" type="button">🔊 읽어주기</button>
+      <button id="proverbShareBtn" class="share-btn" type="button"><span class="share-line">💌 가족에게</span><span class="share-line">보내기</span></button>
+    </div>
   </section>
 
   <section aria-label="오늘의 생활 상식">
     <div class="label">☀️ 오늘의 생활 상식</div>
     <p class="text" id="tipText"></p>
+    <div class="card-actions">
+      <button id="tipVoiceBtn" class="voice-btn" type="button">🔊 읽어주기</button>
+      <button id="tipShareBtn" class="share-btn" type="button"><span class="share-line">💌 가족에게</span><span class="share-line">보내기</span></button>
+    </div>
   </section>
 
   <section aria-label="오늘의 작은 실천">
@@ -291,10 +295,6 @@
   <footer>몸이 불편하시면 가족이나 가까운 병원에 먼저 알려 주세요.<br>© 2027 히나안부. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
 </main>
 
-<div class="actions">
-  <button id="voiceBtn" type="button">🔊 읽어주기</button>
-  <button id="shareBtn" type="button"><span class="share-line">💌 가족에게</span><span class="share-line">보내기</span></button>
-</div>
 
 <script>
 const PROVERBS = [
@@ -715,16 +715,14 @@ try {
   }
   let currentDiff=null,currentFound=null,hintsLeft=3,gameStarted=false,gameDone=false,gameSeq=0;
   // 시작·새 그림 때 위 그림+칸+아래 그림이 화면 정가운데 다 보이게 부드럽게 이동한다.
-  // 아래 고정 버튼(읽어주기·가족에게 보내기) 높이를 빼고 그 위쪽 영역의 가운데에 맞춘다.
+  // 아래 고정 버튼 바가 없으니 화면 전체 높이의 가운데에 맞춘다.
   function scrollFindToCenter(){
     const wrap=document.getElementById("diffWrap");
     if(!wrap) return;
     // 버튼 크기·안내 글 변경이 화면에 반영된 뒤 위치를 재야 정확하다
     requestAnimationFrame(()=>{
       const rect=wrap.getBoundingClientRect();
-      const actions=document.querySelector(".actions");
-      const actionsH=actions?actions.getBoundingClientRect().height:0;
-      const visibleH=Math.max(0,window.innerHeight-actionsH);
+      const visibleH=window.innerHeight;
       // 그림 묶음이 보이는 영역보다 크면(시작 전 큰 빨간 칸 등) 위쪽을 맞춰
       // 시작 칸이 보이게 하고, 시작을 누르면 작아진 칸 기준으로 다시 가운데로 맞춘다
       const topGap=rect.height>=visibleH?8:Math.max(8,(visibleH-rect.height)/2);
@@ -850,29 +848,43 @@ try {
   });
   startGame(false); // 그림은 처음부터 보이게, 시작 버튼을 눌러야 찾을 수 있음
 })();
-const voiceBtn = document.getElementById("voiceBtn");
-voiceBtn.addEventListener("click", () => {
-  if (!("speechSynthesis" in window)) { voiceBtn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
+// 카드별 읽어주기·가족에게 보내기: 누른 카드 내용만 읽고 보낸다
+const voiceBtns = [document.getElementById("proverbVoiceBtn"), document.getElementById("tipVoiceBtn")];
+function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
+function speakCard(btn, text){
+  if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
   if (speechSynthesis.speaking) {
     speechSynthesis.cancel();
-    voiceBtn.textContent = "🔊 읽어주기";
+    resetVoiceBtns();
     return;
   }
-  const text = `${dateStr}. 오늘의 속담. ${proverb[0]}. ${proverb[1]} 오늘의 생활 상식. ${tip}`;
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "ko-KR"; utter.rate = 0.85;
-  utter.onend = utter.onerror = () => { voiceBtn.textContent = "🔊 읽어주기"; };
-  voiceBtn.textContent = "⏸️ 그만 듣기";
+  utter.onend = utter.onerror = resetVoiceBtns;
+  resetVoiceBtns();
+  btn.textContent = "⏸️ 그만 듣기";
   speechSynthesis.speak(utter);
-});
-
-document.getElementById("shareBtn").addEventListener("click", async (ev) => {
-  const a=window.__anbu||{};
-  const text = `💌 히나안부 큰글씨 오늘 한마디\n${dateStr}\n🌿 오늘 속담: ${proverb[0]}\n${proverb[1]}\n🌸 오늘 실천: ${practice} ${a.practiceDone?"— 했어요!":""}\n🔍 틀린그림찾기: ${a.findDone?"다 찾았어요! 🎉":`${a.findFound||0}/${a.findTotal||3}곳 찾았어요`}\n${location.href}`;
+}
+async function shareCard(btn, title, text){
+  const original = btn.innerHTML;
   try {
-    if (navigator.share) { await navigator.share({title: "히나안부 오늘 한마디", text}); }
-    else { await navigator.clipboard.writeText(text); const btn = ev.currentTarget; btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = '<span class="share-line">💌 가족에게</span><span class="share-line">보내기</span>', 2500); }
+    if (navigator.share) { await navigator.share({title, text}); }
+    else { await navigator.clipboard.writeText(text); btn.textContent = "💌 복사했어요!"; setTimeout(() => btn.innerHTML = original, 2500); }
   } catch (e) {}
+}
+document.getElementById("proverbVoiceBtn").addEventListener("click", (ev) => {
+  speakCard(ev.currentTarget, `${dateStr}. 오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
+});
+document.getElementById("tipVoiceBtn").addEventListener("click", (ev) => {
+  speakCard(ev.currentTarget, `${dateStr}. 오늘의 생활 상식. ${tip}`);
+});
+document.getElementById("proverbShareBtn").addEventListener("click", (ev) => {
+  shareCard(ev.currentTarget, "히나안부 오늘의 속담",
+    `💌 히나안부 오늘의 속담\n${dateStr}\n🌿 ${proverb[0]}\n${proverb[1]}\n${location.href}`);
+});
+document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
+  shareCard(ev.currentTarget, "히나안부 오늘의 생활 상식",
+    `💌 히나안부 오늘의 생활 상식\n${dateStr}\n☀️ ${tip}\n${location.href}`);
 });
 </script>
 <!-- hina-copy-protect -->
@@ -896,7 +908,7 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
 </script>
 
 <!-- 홈 화면 설치 안내 (PWA) -->
-<div id="pwaInstallBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:118px;z-index:99999;max-width:520px;margin:0 auto;background:#ffffff;color:#1a1a1a;border:3px solid #8a4b00;border-radius:20px;padding:18px 18px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-family:inherit;text-align:left">
+<div id="pwaInstallBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:78px;z-index:99999;max-width:520px;margin:0 auto;background:#ffffff;color:#1a1a1a;border:3px solid #8a4b00;border-radius:20px;padding:18px 18px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-family:inherit;text-align:left">
   <button type="button" id="pwaInstallClose" aria-label="닫기" style="position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#666;padding:6px">✕</button>
   <div id="pwaInstallTitle" style="font-size:22px;font-weight:900;line-height:1.4;padding-right:28px">휴대폰 바탕화면에 바로가기를 만들면 편하게 들어올 수 있어요!</div>
   <div id="pwaInstallSub" style="font-size:20px;line-height:1.55;margin-top:4px;color:#444">바탕화면에 바로가기만 만들어두면 다음부터 그걸 눌러 바로 들어와요.</div>
@@ -1027,7 +1039,7 @@ document.getElementById("shareBtn").addEventListener("click", async (ev) => {
   var fab=document.createElement('button');
   fab.type='button'; fab.id='pwaInstallFab'; fab.textContent='📱 바탕화면 바로가기';
   fab.setAttribute('aria-label','바탕화면 바로가기 만들기');
-  fab.setAttribute('style','position:fixed;right:12px;bottom:calc(124px + env(safe-area-inset-bottom));z-index:99998;width:auto;min-height:0;flex:none;background:#ffffff;color:#8a4b00;border:2.5px solid #8a4b00;border-radius:999px;padding:9px 15px;font-family:inherit;font-size:18px;font-weight:900;line-height:1.3;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:.96');
+  fab.setAttribute('style','position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99998;width:auto;min-height:0;flex:none;background:#ffffff;color:#8a4b00;border:2.5px solid #8a4b00;border-radius:999px;padding:9px 15px;font-family:inherit;font-size:18px;font-weight:900;line-height:1.3;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:.96');
   fab.addEventListener('click',function(){
     if(deferred){ install(); return; }
     if(isKakao){ showKakaoGuide(); return; }
