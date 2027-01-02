@@ -539,27 +539,29 @@ const HIDDEN_IMG_ITEMS=[
   ];
 
   // 초안 그림 쌍: a=원본, b=바뀐 그림. diffs 좌표는 그림 기준 0~1000, pts가 여러 개면 그중 하나를 눌러도 맞은 것으로 친다(사과처럼 여러 군데 생긴 차이).
+  // mask/masks는 [중심x,중심y,가로반경,세로반경] 직사각형 범위다. 이번 판에 안 쓰는 틀린 곳을 덮을 때
+  // 물건 전체(고양이 꼬리·파라솔 끝·해 햇살까지)가 범위 안에 완전히 들어가야 반투명 잔상이 남지 않는다.
   const DIFF_PAIRS=[
     {a:"diff1a.jpg",b:"diff1b.jpg",diffs:[ // 시골 마을: 해→달, 닭 한 마리 없음, 소나무 사과, 지붕 빨강, 항아리 추가
-      {key:"sun",pts:[[880,120]],mask:[880,120,125,115]},{key:"chicken",pts:[[495,840]],mask:[495,840,95,90]},
-      {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]],mask:[700,250,260,260]},
-      {key:"roof",pts:[[185,440]],mask:[200,435,240,135]},{key:"jar",pts:[[945,630]],mask:[940,625,85,125]}]},
+      {key:"sun",pts:[[880,120]],mask:[880,130,95,105]},{key:"chicken",pts:[[495,840]],mask:[495,860,65,80]},
+      {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]],masks:[[680,120,48,48],[760,215,48,48],[585,340,48,48],[810,390,48,48]]},
+      {key:"roof",pts:[[185,440]],mask:[193,456,195,75]},{key:"jar",pts:[[945,630]],mask:[880,640,115,95]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
-      {key:"sun",pts:[[118,112]],mask:[118,112,125,115]},{key:"duck",pts:[[234,736]],mask:[234,736,105,80]},
+      {key:"sun",pts:[[118,112]],mask:[118,118,85,100]},{key:"duck",pts:[[234,736]],mask:[235,736,70,60]},
       // 돛 전체와 양쪽 그림의 배 몸통 어디를 눌러도 맞은 것으로 친다.
-      {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]],mask:[630,715,130,170]},{key:"cloud",pts:[[414,363]],mask:[414,363,105,70]},
-      {key:"fish",pts:[[371,903]],mask:[371,903,95,70]}]},
+      {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]],mask:[633,715,85,135]},{key:"cloud",pts:[[414,363]],mask:[414,362,65,45]},
+      {key:"fish",pts:[[371,903]],mask:[371,903,55,40]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
-      {key:"sun",pts:[[775,115]],mask:[775,115,125,115]},{key:"cat",pts:[[840,800]],mask:[840,800,95,100]},
-      {key:"parasol",pts:[[360,235]],mask:[360,230,270,145]},{key:"watermelon",pts:[[215,475],[270,460]],mask:[240,470,125,90]},
-      {key:"cloud",pts:[[875,240]],mask:[875,240,110,75]}]},
+      {key:"sun",pts:[[775,115]],mask:[820,130,105,95]},{key:"cat",pts:[[840,800]],mask:[840,840,85,115]},
+      {key:"parasol",pts:[[360,235]],mask:[365,260,225,105]},{key:"watermelon",pts:[[215,475],[270,460]],mask:[240,480,110,85]},
+      {key:"cloud",pts:[[875,240]],mask:[875,245,105,60]}]},
     {a:"diff4a.jpg",b:"diff4b.jpg",diffs:[ // 바닷가: 해→달, 갈매기 한 마리 없음, 등대 줄무늬 파랑, 배 빨강, 조개 추가
-      {key:"sun",pts:[[105,105]],mask:[105,105,125,115]},{key:"gull",pts:[[745,255]],mask:[745,255,105,70]},
-      {key:"lighthouse",pts:[[900,425]],mask:[900,425,85,190]},{key:"boat",pts:[[385,600]],mask:[385,600,130,90]},
-      {key:"shell",pts:[[600,885]],mask:[600,885,105,80]}]},
+      {key:"sun",pts:[[105,105]],mask:[120,122,90,105]},{key:"gull",pts:[[745,255]],mask:[745,270,70,45]},
+      {key:"lighthouse",pts:[[900,425]],mask:[900,425,70,150]},{key:"boat",pts:[[385,600]],mask:[385,610,95,65]},
+      {key:"shell",pts:[[600,885]],mask:[650,895,85,70]}]},
     {a:"diff5a.jpg",b:"diff5b.jpg",diffs:[ // 기존 초안 쌍(3곳): 해→달, 닭 한 마리 없음, 소나무 사과
-      {key:"sun",pts:[[75,100]],mask:[75,100,125,115]},{key:"chicken",pts:[[790,790]],mask:[790,790,95,95]},
-      {key:"apples",pts:[[190,180],[395,165],[80,330]],mask:[210,240,260,240]}]}
+      {key:"sun",pts:[[75,100]],mask:[95,120,85,105]},{key:"chicken",pts:[[790,790]],mask:[790,800,70,85]},
+      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[190,180,48,48],[395,165,48,48],[80,330,48,48]]}]}
   ];
   let currentPairId=null;
   // 당일에 나온 그림 쌍은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
@@ -653,12 +655,20 @@ const HIDDEN_IMG_ITEMS=[
     const imgTransform=flip?' transform="translate(400 0) scale(-1 1)"':"";
     const imgStyle=opts.filter?` style="filter:${opts.filter}"`:"";
     let defs="", patches="";
-    // 이번 패턴에서 틀리지 않은 곳은 위 그림 조각을 부드럽게 덮어 두 그림을 같게 만든다.
+    // 이번 패턴에서 틀리지 않은 곳은 위 그림 조각을 덮어 두 그림을 같게 만든다.
+    // 예전 타원 그라데이션은 가장자리가 반투명해서 고양이·파라솔 끝 같은 잔상이 남았다.
+    // 이제 물건 전체를 덮는 직사각형을 불투명하게 덮고, 경계 바깥쪽만 살짝 흐려지게 한다.
     (opts.inactive||[]).forEach((d,i)=>{
-      const m=d.mask||[d.pts[0][0],d.pts[0][1],95,85];
-      const gid="pm"+opts.uid+"_"+i, mid="pmsk"+opts.uid+"_"+i;
-      defs+=`<radialGradient id="${gid}"><stop offset="0%" stop-color="#fff" stop-opacity="1"/><stop offset="68%" stop-color="#fff" stop-opacity="1"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>`+
-        `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><ellipse cx="${fx(m[0])/1000*400}" cy="${m[1]/1000*295}" rx="${m[2]/1000*400}" ry="${m[3]/1000*295}" fill="url(#${gid})"/></mask>`;
+      const rects=d.masks||[d.mask||[d.pts[0][0],d.pts[0][1],95,85]];
+      const fid="pblur"+opts.uid+"_"+i, mid="pmsk"+opts.uid+"_"+i;
+      const shapes=rects.map(m=>{
+        const cx=fx(m[0]);
+        const x=(cx-m[2]-12)/1000*400, y=(m[1]-m[3]-16)/1000*295;
+        const w=(m[2]+12)*2/1000*400, h=(m[3]+16)*2/1000*295;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="7" fill="#fff"/>`;
+      }).join("");
+      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>`+
+        `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><g filter="url(#${fid})">${shapes}</g></mask>`;
       patches+=`<image href="${opts.patchFile}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle} mask="url(#${mid})"/>`;
     });
     const overlayArtSvg=(opts.overlays||[]).map(o=>
@@ -911,7 +921,9 @@ let speakBtn = null;       // 지금 읽고 있는 카드의 버튼 (같은 버�
 let speakToken = 0;        // 이전 음성의 늦은 종료 신호가 새 음성을 건드리지 않게 하는 번호
 let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에 끊기지 않게 붙잡아 둔다
 let speakResumeTimer = null;
-let speakStartTimer = null; // 여러 번 빠르게 눌렀을 때 마지막 클릭만 시작하게 한다
+let speakWatchdogTimer = null; // 음성이 시작됐는지 확인해, 큐가 사라졌으면 한 번만 다시 시작한다
+let speakLastBtn = null;       // 마지막으로 받아들인 클릭의 버튼
+let speakLastClickAt = 0;      // 마지막으로 받아들인 클릭 시각 (같은 버튼 빠른 연타 방지)
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
 // 음성 목록을 미리 불러 둔다. 특정 음성을 고르지는 않으므로
 // 목소리는 아까처럼 기기 기본 한국어 음성 그대로다.
@@ -945,80 +957,107 @@ function wakeAudioOutput(){
     src.start();
   } catch (e) {}
 }
+function clearSpeakTimers(){
+  clearTimeout(speakWatchdogTimer); speakWatchdogTimer = null;
+  clearInterval(speakResumeTimer); speakResumeTimer = null;
+}
 function stopSpeaking(){
   speakToken++;
   speakActive = false;
   speakBtn = null;
-  clearTimeout(speakStartTimer); speakStartTimer = null;
-  clearInterval(speakResumeTimer); speakResumeTimer = null;
+  clearSpeakTimers();
   speechSynthesis.cancel();
+  // 멈춘 상태(paused)로 남아 있으면 다음 읽어주기가 큐에만 쌓이고
+  // 소리가 안 나므로, 멈출 때 함께 풀어 준다.
+  if (speechSynthesis.paused) speechSynthesis.resume();
   speakUtterances = [];
   resetVoiceBtns();
 }
 function speakCard(btn, intro, body){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
+  // 같은 버튼을 빠르게 여러 번 누르는 연타는 한 번만 받아들인다.
+  // 연타할 때마다 시작·멈춤이 번갈아 걸리거나 음성 큐가 꼬여
+  // 겹쳐 들리거나 앞부분이 끊기는 것을 막기 위함이다.
+  // 다른 카드 버튼은 바로 받아들여 그 카드로 바꿔 읽는다.
+  const now = Date.now();
+  if (btn === speakLastBtn && now - speakLastClickAt < 650) return;
+  speakLastBtn = btn;
+  speakLastClickAt = now;
   // 읽는 중에 같은 버튼을 한 번 더 누르면 멈춘다. 버튼은 "읽어주기"로 돌아간다.
   if (speakActive && speakBtn === btn) { stopSpeaking(); return; }
-  // 다른 카드 버튼을 누르면 이전 음성을 먼저 확실히 멈추고, 누른 카드 내용을
-  // 처음부터 읽는다. 토큰을 먼저 바꿔 이전 음성의 종료·오류 신호가
-  // 새 음성의 상태를 초기화하지 못하게 한다.
-  // 이전 음성이 실제로 나오고 있었는지 먼저 확인한다.
-  // 아무것도 안 읽고 있을 때는 cancel()도, 기다림도 없이
-  // 버튼을 누른 그 순간 바로 읽기 시작해야 첫 말이 안 잘린다.
-  // (cancel() 뒤에 시간을 두고 시작하면 일부 기기에서 첫 음성이
-  //  통째로 사라지거나 앞부분이 끊겨 들렸다.)
-  const wasSpeaking = speakActive || speechSynthesis.speaking || speechSynthesis.pending;
+  // 토큰을 먼저 바꿔 이전 음성의 종료·오류 신호가 새 음성의 상태를
+  // 초기화하지 못하게 하고, 이전 음성은 바로 멈춘다.
+  // 예전에는 다른 카드로 바꿀 때 0.35초 기다렸다가 읽기 시작했는데,
+  // 아이폰에서는 버튼을 누른 그 순간이 아니면 음성 시작이 막혀
+  // 여러 번 누를수록 소리가 안 나오거나 끊겼다. 그래서 기다리지 않고
+  // 누른 그 순간에 바로 큐에 넣는다. cancel() 직후 첫 음성이
+  // 사라지는 기기에서는 아래 소리 없는 준비 음성이 그 사라짐을
+  // 대신 받아 주므로 본 음성은 처음부터 들린다.
   const token = ++speakToken;
-  clearTimeout(speakStartTimer); speakStartTimer = null;
-  clearInterval(speakResumeTimer); speakResumeTimer = null;
-  if (wasSpeaking) speechSynthesis.cancel();
+  clearSpeakTimers();
+  speechSynthesis.cancel();
+  if (speechSynthesis.paused) speechSynthesis.resume();
   speakUtterances = [];
   resetVoiceBtns();
   btn.textContent = "⏹️ 멈춤";
   speakActive = true;
   speakBtn = btn;
-  // 첫 말 끊김 방지: 제목을 두 번 읽는 방식은 효과가 없어서 버렸다.
-  // 대신 소리 없는 준비 음성(볼륨 0)을 본 음성 바로 앞에 따로 큐에 넣는다.
-  // 기기 음성 출력이 막 켜질 때 생기는 첫머리 잘림은 들리지 않는
-  // 준비 음성이 대신 받아 주고, 그다음 본 음성은 출력이 이미 열린
-  // 상태에서 시작하므로 "오늘의 속담." / "오늘의 생활 상식."부터
-  // 처음부터 뚜렷하게 들린다. 준비 음성은 쉼표·마침표만으로 이뤄져
-  // 볼륨을 무시하는 기기에서도 이상한 말이 들리지 않고 잠깐 쉬기만 한다.
-  const warmup = makeUtter(" . . . . . . . . ", 0, 1);
-  const utter = makeUtter(intro + " " + body, 1, 0.85);
-  speakUtterances = [warmup, utter];
-  utter.onend = utter.onerror = () => {
+  let started = false; // 준비 음성이라도 실제로 시작됐는지
+  let retried = false; // 큐가 사라졌을 때 다시 시작은 한 번만
+  const finish = () => {
     if (token !== speakToken) return;
     speakActive = false;
     speakBtn = null;
-    clearTimeout(speakStartTimer); speakStartTimer = null;
-    clearInterval(speakResumeTimer); speakResumeTimer = null;
+    clearSpeakTimers();
     speakUtterances = [];
     resetVoiceBtns();
   };
-  const startSpeaking = () => {
-    if (token !== speakToken || !speakActive) return;
-    speakStartTimer = null;
-    // 말하기 직전에 resume()를 부르면 일부 기기에서 첫 음절이 잘리므로
-    // 부르지 않는다. 준비 음성과 본 음성을 같은 클릭 안에서 연달아
-    // 큐에 넣어야 기기가 순서대로 이어 읽는다.
+  const queueUtterances = () => {
+    // 첫 말 끊김 방지: 소리 없는 준비 음성(볼륨 0)을 본 음성 바로 앞에
+    // 따로 큐에 넣는다. 기기 음성 출력이 막 켜질 때 생기는 첫머리
+    // 잘림은 들리지 않는 준비 음성이 대신 받아 주고, 그다음 본 음성은
+    // 출력이 이미 열린 상태에서 시작하므로 "오늘의 속담." /
+    // "오늘의 생활 상식."부터 처음부터 뚜렷하게 들린다. 준비 음성은
+    // 마침표만으로 이뤄져 볼륨을 무시하는 기기에서도 이상한 말이
+    // 들리지 않고 잠깐 쉬기만 한다.
+    const warmup = makeUtter(" . . . . . . . . ", 0, 1);
+    const utter = makeUtter(intro + " " + body, 1, 0.85);
+    speakUtterances = [warmup, utter];
+    warmup.onstart = () => { if (token === speakToken) started = true; };
+    utter.onstart = () => { if (token === speakToken) started = true; };
+    utter.onend = utter.onerror = finish;
     wakeAudioOutput();
     speechSynthesis.speak(warmup);
     speechSynthesis.speak(utter);
-    // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
-    clearInterval(speakResumeTimer);
-    speakResumeTimer = setInterval(() => {
-      if (token === speakToken && speakActive && speechSynthesis.paused) {
-        speechSynthesis.resume();
-      }
-    }, 5000);
   };
-  if (wasSpeaking) {
-    // 다른 카드로 바꿔 읽을 때만, 이전 음성이 멈출 시간을 준 뒤 시작한다.
-    speakStartTimer = setTimeout(startSpeaking, 350);
-  } else {
-    startSpeaking();
-  }
+  queueUtterances();
+  // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
+  speakResumeTimer = setInterval(() => {
+    if (token === speakToken && speakActive && speechSynthesis.paused) {
+      speechSynthesis.resume();
+    }
+  }, 5000);
+  // 여러 번 눌렀을 때 기기가 음성 큐를 통째로 버리는 경우가 있다.
+  // 시작 신호도 없고 읽는 중도 아니면 한 번만 다시 큐에 넣고,
+  // 그래도 시작이 안 되면 버튼을 "읽어주기"로 되돌려
+  // 소리 없이 "멈춤"만 떠 있는 상태로 남지 않게 한다.
+  const watchdog = () => {
+    if (token !== speakToken || !speakActive || started) return;
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speakWatchdogTimer = setTimeout(watchdog, 1500);
+      return;
+    }
+    if (!retried) {
+      retried = true;
+      speechSynthesis.cancel();
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      queueUtterances();
+      speakWatchdogTimer = setTimeout(watchdog, 1500);
+      return;
+    }
+    finish();
+  };
+  speakWatchdogTimer = setTimeout(watchdog, 1500);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
