@@ -214,6 +214,24 @@
     .diff-wrap>.diff-panel:last-child{grid-column:2;grid-row:1}
     .find-start-bar{grid-column:1/-1;grid-row:2}
   }
+  /* 틀린그림 한 화면 자동 조정: 그림 비율(400x295)에 맞춰 화면 높이에 따라 너비를 줄인다.
+     위 그림+시작 칸+아래 그림이 스크롤 없이 한 화면에 들어오고, 아래 고정 버튼 자리도 남긴다. */
+  .diff-wrap{
+    width:min(100%, max(300px, calc((100vh - 175px) * 0.678)));
+    width:min(100%, max(300px, calc((100dvh - 175px) * 0.678)));
+    margin-left:auto; margin-right:auto;
+  }
+  @media(max-height:720px){
+    #findStartBtn.find-start-bar{font-size:22px;padding:6px 10px;line-height:1.2}
+    #findStartBtn.find-start-bar.small{font-size:16px;padding:3px 8px}
+  }
+  @media(min-width:900px){
+    /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게 */
+    .diff-wrap{
+      width:min(1280px, 100%, max(640px, calc((100vh - 175px) * 2.712)));
+      width:min(1280px, 100%, max(640px, calc((100dvh - 175px) * 2.712)));
+    }
+  }
 </style>
 </head>
 <body>
