@@ -749,10 +749,10 @@ const HIDDEN_IMG_ITEMS=[
 })();
 // 카드별 읽어주기·가족에게 보내기: 누른 카드 내용만 읽고 보낸다
 const voiceBtns = [document.getElementById("proverbVoiceBtn"), document.getElementById("tipVoiceBtn")];
-let speakTimer = null;
-let speakActive = false;   // 음성 준비 중·읽는 중인지 (준비 중에 다시 누르면 멈추기 위해)
-let speakToken = 0;        // 멈춘 뒤 늦게 도착한 준비 완료가 다시 읽지 않게 하는 번호
+let speakActive = false;   // 읽는 중인지 (읽는 중에 다시 누르면 멈추기 위해)
+let speakToken = 0;        // 멈춘 뒤 늦게 도착한 종료 신호가 상태를 건드리지 않게 하는 번호
 let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에 끊기지 않게 붙잡아 둔다
+let speakResumeTimer = null;
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
 // 음성 목록을 미리 불러와 둬야 첫 클릭에서 첫 말이 끊기지 않는다
 function loadKoreanVoice(){
@@ -760,78 +760,93 @@ function loadKoreanVoice(){
   const voices = speechSynthesis.getVoices() || [];
   return voices.find(v => /^ko(-|_)/i.test(v.lang || "")) || null;
 }
+function makeUtter(t, volume, rate){
+  const u = new SpeechSynthesisUtterance(t);
+  const koVoice = loadKoreanVoice();
+  u.lang = "ko-KR"; u.rate = rate; u.volume = volume;
+  if (koVoice) u.voice = koVoice;
+  return u;
+}
+// 버튼을 누르는 순간(pointerdown) 소리 없는 짧은 음절로 엔진과 스피커를 먼저 깨운다.
+// 긴 준비 음성이나 대기 시간을 두면 제목이 몇 초 뒤에야 나오므로,
+// 준비 음성은 짧게만 흘려보내고 제목이 그 뒤에 바로 이어지게 한다.
+let lastPrimeAt = 0;
+let wakeAudioCtx = null;
+function wakeSpeaker(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!wakeAudioCtx) wakeAudioCtx = new AC();
+    if (wakeAudioCtx.state === "suspended") wakeAudioCtx.resume();
+    const osc = wakeAudioCtx.createOscillator();
+    const gain = wakeAudioCtx.createGain();
+    gain.gain.value = 0.0001; // 거의 안 들리는 소리로 출력만 깨운다
+    osc.frequency.value = 440;
+    osc.connect(gain); gain.connect(wakeAudioCtx.destination);
+    osc.start();
+    osc.stop(wakeAudioCtx.currentTime + 0.08);
+  } catch (e) {}
+}
+function primeSpeech(){
+  if (!("speechSynthesis" in window) || speakActive) return;
+  const now = Date.now();
+  if (now - lastPrimeAt < 1000) return; // 방금 깨웠으면 또 깨우지 않는다
+  lastPrimeAt = now;
+  loadKoreanVoice();
+  wakeSpeaker();
+  const warmup = makeUtter("음 음", 0, 1);
+  warmup.onerror = () => {};
+  speakUtterances = [warmup];
+  speechSynthesis.resume();
+  speechSynthesis.speak(warmup);
+}
 if ("speechSynthesis" in window) {
   loadKoreanVoice();
   speechSynthesis.addEventListener("voiceschanged", loadKoreanVoice);
-  // 화면을 처음 만질 때 음성 목록을 한 번 더 깨워 둔다
-  document.addEventListener("pointerdown", loadKoreanVoice, { once: true });
+  // 화면을 처음 만질 때 엔진을 미리 깨워 둔다
+  document.addEventListener("pointerdown", primeSpeech, { once: true });
+  // 읽어주기 버튼은 누를 때마다 짧게 깨워 첫 말이 잘리지 않게 한다
+  voiceBtns.forEach(b => { if (b) b.addEventListener("pointerdown", primeSpeech); });
 }
-// 한국어 음성이 준비될 때까지 기다린다. 너무 오래 걸리면 그냥 진행한다.
-function waitForKoreanVoice(timeoutMs){
-  return new Promise(resolve => {
-    if (loadKoreanVoice() || (speechSynthesis.getVoices() || []).length) { resolve(); return; }
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      if (typeof speechSynthesis.removeEventListener === "function") {
-        speechSynthesis.removeEventListener("voiceschanged", finish);
-      }
-      resolve();
-    };
-    if (typeof speechSynthesis.addEventListener === "function") {
-      speechSynthesis.addEventListener("voiceschanged", finish);
-    }
-    setTimeout(finish, timeoutMs);
-  });
+function stopSpeaking(){
+  speakToken++;
+  speakActive = false;
+  clearInterval(speakResumeTimer); speakResumeTimer = null;
+  speechSynthesis.cancel();
+  speakUtterances = [];
+  resetVoiceBtns();
 }
-function speakCard(btn, text){
+function speakCard(btn, intro, body){
   if (!("speechSynthesis" in window)) { btn.textContent = "🔊 이 기기는 소리가 안 나요"; return; }
-  // 읽는 중이거나 시작 대기 중이면 다시 눌렀을 때 멈춘다
-  if (speakActive || speechSynthesis.speaking || speechSynthesis.pending) {
-    speakToken++;
-    speakActive = false;
-    clearTimeout(speakTimer); speakTimer = null;
-    speechSynthesis.cancel();
-    speakUtterances = [];
-    resetVoiceBtns();
-    return;
-  }
+  // 읽는 중이면 다시 눌렀을 때 멈춘다
+  // (pointerdown에서 흘려보낸 짧은 준비 음성은 멈춤으로 치지 않는다)
+  if (speakActive) { stopSpeaking(); return; }
+  primeSpeech(); // 키보드로 눌렀을 때도 첫 말이 잘리지 않게 깨운다
   resetVoiceBtns();
   btn.textContent = "⏸️ 그만 듣기";
   speakActive = true;
   const token = ++speakToken;
-  // 첫 말이 끊기지 않게:
-  // 1) 음성 엔진을 깨우고 앞 여백을 넉넉히(700ms) 준다
-  // 2) 한국어 음성 준비가 끝난 뒤에 시작한다
-  // 3) 소리 없는 준비 음성(쉼표만)을 먼저 흘려보내 엔진·스피커가
-  //    깨어나는 동안 본문 첫 부분이 잘리지 않게 하고, 그다음 본문을 읽는다
+  // 대기 없이 바로 읽는다. 제목 앞에 "자,"를 붙여 혹시 첫 음절이
+  // 잘려도 "오늘의 속담 / 오늘의 생활 상식" 전체는 온전히 들리게 하고,
+  // 제목은 조금 천천히 읽는다. 제목과 본문은 따로 읽는다.
+  const introUtter = makeUtter("자, " + intro, 1, 0.8);
+  const bodyUtter = makeUtter(body, 1, 0.85);
+  speakUtterances = speakUtterances.concat([introUtter, bodyUtter]);
+  bodyUtter.onend = bodyUtter.onerror = () => {
+    if (token !== speakToken) return;
+    speakActive = false;
+    clearInterval(speakResumeTimer); speakResumeTimer = null;
+    speakUtterances = [];
+    resetVoiceBtns();
+  };
   speechSynthesis.resume();
-  speakTimer = setTimeout(async () => {
-    speakTimer = null;
-    await waitForKoreanVoice(1200);
-    if (token !== speakToken || !speakActive) return; // 기다리는 동안 멈췄으면 읽지 않는다
-    const koVoice = loadKoreanVoice();
-    const makeUtter = (t, volume) => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = "ko-KR"; u.rate = 0.85; u.volume = volume;
-      if (koVoice) u.voice = koVoice;
-      return u;
-    };
-    const warmup = makeUtter("… … …", 0);
-    const main = makeUtter("… … " + text, 1);
-    speakUtterances = [warmup, main];
-    warmup.onerror = () => {};
-    main.onend = main.onerror = () => {
-      if (token !== speakToken) return;
-      speakActive = false;
-      speakUtterances = [];
-      resetVoiceBtns();
-    };
-    speechSynthesis.resume();
-    speechSynthesis.speak(warmup);
-    speechSynthesis.speak(main);
-  }, 700);
+  speechSynthesis.speak(introUtter);
+  speechSynthesis.speak(bodyUtter);
+  // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
+  clearInterval(speakResumeTimer);
+  speakResumeTimer = setInterval(() => {
+    if (token === speakToken && speakActive) speechSynthesis.resume();
+  }, 5000);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
@@ -892,10 +907,10 @@ async function shareCard(btn, title, text){
   setTimeout(() => { btn.innerHTML = original; }, 3000);
 }
 document.getElementById("proverbVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
+  speakCard(ev.currentTarget, "오늘의 속담.", `${proverb[0]}. ${proverb[1]}`);
 });
 document.getElementById("tipVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `오늘의 생활 상식. ${tip}`);
+  speakCard(ev.currentTarget, "오늘의 생활 상식.", tip);
 });
 document.getElementById("proverbShareBtn").addEventListener("click", (ev) => {
   shareCard(ev.currentTarget, "히나안부 오늘의 속담",
