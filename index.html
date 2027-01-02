@@ -169,6 +169,11 @@
 
   /* 매일 방문: 작은 실천·도장판·힌트 */
   #practiceBtn,#hintBtn{width:100%;max-width:none;background:#8a4b00;color:#fff;border:3px solid #8a4b00;margin-top:18px}
+  /* 오늘의 작은 실천 '했어요' 칸: 어르신이 누르기 쉽게 가로 꽉 차게 크게, 글자도 크게 */
+  #practiceBtn{display:block;min-height:108px;padding:22px 12px;margin-top:24px;
+    font-size:clamp(32px,8.5vw,40px);font-weight:800;line-height:1.3;letter-spacing:1px;
+    border-radius:20px;cursor:pointer;word-break:keep-all;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #practiceBtn.done{background:#4e7a3a;border-color:#4e7a3a}
   #hintBtn{background:#fdf8ea;color:#111;border:3px solid #111;border-radius:2px;min-height:80px;font-size:30px}
   .stamp-msg{font-size:30px;font-weight:700;text-align:center;margin-top:14px;word-break:keep-all}
@@ -230,13 +235,11 @@
     .diff-wrap.hidden-mode>.diff-panel:first-child{grid-column:1/-1;grid-row:1}
   }
   @media(min-width:900px){
-    /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게.
-       모바일은 그대로 두고, PC에서만 칸과 그림을 가로로 더 크게 키운다. */
-    section.news{width:min(98vw, 1560px)}
-    .diff-wrap{
-      width:min(1520px, 100%, max(640px, calc((100vh - 110px) * 2.712)));
-      width:min(1520px, 100%, max(640px, calc((100dvh - 110px) * 2.712)));
-    }
+    /* PC 가로 배치: 두 그림 나란히, 화면 가로를 꽉 채우게 크게.
+       모바일은 그대로 두고, PC에서만 높이 기준 축소를 풀어 가로 폭을 다 쓴다. */
+    section.news{width:calc(100vw - 32px);max-width:none}
+    .diff-wrap{width:100%;max-width:none}
+    .diff-wrap.hidden-mode{width:min(1500px, 100%);max-width:none}
   }
 </style>
 </head>
@@ -450,7 +453,6 @@ const proverb = PROVERBS[((dayIndex % PROVERBS.length) + PROVERBS.length) % PROV
 const tip = TIPS[((dayIndex % TIPS.length) + TIPS.length) % TIPS.length];
 const DAYS = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 const dateStr = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}`;
-const speakDateStr = `${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}`;
 document.getElementById("dateText").textContent = dateStr;
 document.getElementById("proverbText").textContent = proverb[0];
 document.getElementById("proverbMeaning").textContent = proverb[1];
@@ -803,7 +805,7 @@ function speakCard(btn, text){
   // 1) 음성 엔진을 깨우고 앞 여백을 넉넉히(700ms) 준다
   // 2) 한국어 음성 준비가 끝난 뒤에 시작한다
   // 3) 소리 없는 준비 음성(쉼표만)을 먼저 흘려보내 엔진·스피커가
-  //    깨어나는 동안 날짜 첫 부분이 잘리지 않게 하고, 그다음 본문을 읽는다
+  //    깨어나는 동안 본문 첫 부분이 잘리지 않게 하고, 그다음 본문을 읽는다
   speechSynthesis.resume();
   speakTimer = setTimeout(async () => {
     speakTimer = null;
@@ -890,10 +892,10 @@ async function shareCard(btn, title, text){
   setTimeout(() => { btn.innerHTML = original; }, 3000);
 }
 document.getElementById("proverbVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `${speakDateStr}. 오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
+  speakCard(ev.currentTarget, `오늘의 속담. ${proverb[0]}. ${proverb[1]}`);
 });
 document.getElementById("tipVoiceBtn").addEventListener("click", (ev) => {
-  speakCard(ev.currentTarget, `${speakDateStr}. 오늘의 생활 상식. ${tip}`);
+  speakCard(ev.currentTarget, `오늘의 생활 상식. ${tip}`);
 });
 document.getElementById("proverbShareBtn").addEventListener("click", (ev) => {
   shareCard(ev.currentTarget, "히나안부 오늘의 속담",
