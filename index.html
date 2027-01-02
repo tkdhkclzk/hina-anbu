@@ -200,8 +200,9 @@
     #findAgainBtn{font-size:26px}
     .diff-title{letter-spacing:3px}
   }
-  .find-start-bar{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);justify-self:start;min-height:76px;padding:18px 14px;background:#c62828;color:#fff;border:0;border-radius:0;font-size:30px;font-weight:900;line-height:1.35;cursor:pointer}
-  .find-start-bar .remain-num{color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900}
+  /* 공통 button{max-width:340px}에 막히지 않게 ID로 지정: 그림과 같은 너비로 우측 끝까지 꽉 차게 */
+  #findStartBtn.find-start-bar{display:block;width:100%;max-width:none;min-width:0;margin:0;justify-self:stretch;align-self:stretch;box-sizing:border-box;min-height:76px;padding:18px 14px;background:#c62828;color:#fff;border:0;border-radius:0;font-size:30px;font-weight:900;line-height:1.35;cursor:pointer}
+  #findStartBtn.find-start-bar .remain-num{color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900}
   .find-start-bar.small{min-height:0;padding:8px 10px;border-radius:0;font-size:20px;font-weight:800;line-height:1.3}
   .diff-title .title-pc{display:none}
   @media(min-width:900px){
@@ -758,7 +759,7 @@ try {
           foundSet.add(best); found++;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
-          var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · 틀린 곳 <span class="remain-num">${total-found}곳</span> 남음`;
+          var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${total-found}곳</span> 남음`;
           if(found>=total){var sb2=document.getElementById("findStartBtn");if(sb2){sb2.textContent="🎉 다 찾았어요!";sb2.classList.add("small");sb2.disabled=true;sb2.style.background="#2e7d32";sb2.style.cursor="default";}msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";var tb=document.getElementById("findNewTitleBtn");if(tb)tb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! ${total-found}곳 남았어요.`;
           return;
@@ -797,11 +798,11 @@ try {
   document.getElementById("findStartBtn").addEventListener("click",function(){
     if(gameStarted) return;
     gameStarted=true;
-    var m=this.textContent.match(/(\d+)곳/);this.innerHTML='🔍 찾는 중... · 틀린 곳 <span class="remain-num">'+(m?m[1]:"3")+"곳</span> 남음";
+    var m=this.textContent.match(/(\d+)곳/);this.innerHTML='🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">'+(m?m[1]:"3")+"곳</span> 남음";
     this.classList.add("small");
     this.disabled=true;
     this.style.background="#8a6a4a";
-    this.style.opacity=".85";
+    this.style.opacity="1";
     this.style.cursor="default";
     document.getElementById("findText").textContent="위·아래 그림에서 다른 곳을 눌러 보세요.";
     msg.textContent="";
