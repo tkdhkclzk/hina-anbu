@@ -116,8 +116,6 @@
   @media (max-width:480px){ section.news{padding-left:2px;padding-right:2px;width:99vw;} .diff-wrap{gap:5px;padding:0;width:100%;max-width:none;} .diff-title{font-size:24px;margin-bottom:4px;} }
   #findMsg { margin-top:16px; font-size:30px; font-weight:700; }
   #findRefreshBtn { display:block; width:100%; max-width:none; min-height:96px; margin:20px auto 0; font-size:32px; background:#f5ead0; color:#111; border:3px solid #111; border-radius:2px; box-shadow:0 0 0 3px #f5ead0, 0 0 0 5px #111; }
-  #findAgainBtn { display:none; width:100%; max-width:none; min-height:96px; margin-top:20px; font-size:32px; background:#111; color:#f5ead0; border:3px double #f5ead0; border-radius:2px; }
-  #findAgainBtn.show { display:block; }
   @media (max-width: 480px) {
     h1 { font-size: 38px; } .big { font-size: 34px; } .text { font-size: 28px; }
     button { font-size: 26px; }
@@ -152,7 +150,7 @@
   .diff-count{max-width:100%}
   .scene-box,.diff-panel,.diff-wrap{min-width:0;max-width:100%}
   #findMsg{text-align:center}
-  #findRefreshBtn,#findAgainBtn{padding:12px 10px;overflow-wrap:anywhere;white-space:normal}
+  #findRefreshBtn{padding:12px 10px;overflow-wrap:anywhere;white-space:normal}
   @media(max-width:480px){
     body{padding:16px 12px 96px}
     section{padding:24px 18px}
@@ -166,7 +164,7 @@
     section.news .label{font-size:28px;letter-spacing:2px}
     .diff-count{font-size:32px}
     .diff-count strong{font-size:42px}
-    #findRefreshBtn,#findAgainBtn{font-size:28px}
+    #findRefreshBtn{font-size:28px}
   }
 
   /* 매일 방문: 작은 실천·도장판·힌트 */
@@ -193,7 +191,6 @@
     .label{font-size:24px}
     button{font-size:24px;padding:12px 4px}
     .find-diff button,.find-diff #findRefreshBtn{font-size:23px}
-    #findAgainBtn{font-size:26px}
     .diff-title{letter-spacing:3px}
   }
   /* 공통 button{max-width:340px}에 막히지 않게 ID로 지정: 그림과 같은 너비로 우측 끝까지 꽉 차게 */
@@ -301,8 +298,7 @@
       <button id="findRefreshBtn" type="button">🔄 새 그림</button>
     </div>
     <button id="hintBtn" type="button">💡 힌트 보기 · 1곳 찾아줘요</button>
-    <p id="findMsg" aria-live="polite"></p><button id="findNewInlineBtn" type="button" style="display:none;background:#2e7d32;color:#fff;border:0;border-radius:14px;padding:16px 20px;font-size:26px;font-weight:900;cursor:pointer">🔄 새 그림 바로 하기</button>
-    <button id="findAgainBtn" type="button">🔄 새 그림으로 다시 하기</button>
+    <p id="findMsg" aria-live="polite"></p>
   </section>
 
   <footer>몸이 불편하시면 가족이나 가까운 병원에 먼저 알려 주세요.<br>© 2027 히나안부. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
@@ -505,7 +501,7 @@ try {
 (function(){
   const boxTop=document.getElementById("findSceneTop"), boxBottom=document.getElementById("findSceneBottom");
   const easyBtn=document.getElementById("findEasyBtn"), hardBtn=document.getElementById("findHardBtn");
-  const msg=document.getElementById("findMsg"), againBtn=document.getElementById("findAgainBtn"), refreshBtn=document.getElementById("findRefreshBtn");
+  const msg=document.getElementById("findMsg"), refreshBtn=document.getElementById("findRefreshBtn");
   function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
   function shuffle(a,rng){a=a.slice();const r=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function seeded(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};}
@@ -637,7 +633,7 @@ const HIDDEN_IMG_ITEMS=[
       findTextEl.style.fontSize=""; findTextEl.style.fontWeight="";
     }
     var sb=document.getElementById("findStartBtn");if(sb){sb.disabled=false;sb.removeAttribute("disabled");sb.classList.remove("small");sb.innerHTML=`▶️ 여기를 눌러 시작하기<span style="display:block;font-size:.78em;margin-top:2px">${hidden?`숨은그림 ${total}개 찾기`:`틀린 곳 ${total}곳`}</span>`;sb.style.background="#c62828";sb.style.opacity="1";sb.style.cursor="pointer";}
-    msg.textContent=hidden?"그림 아래 빨간 칸을 누르면 찾을 수 있어요.":"그림 사이 빨간 칸을 누르면 찾을 수 있어요."; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";
+    msg.textContent=hidden?"그림 아래 빨간 칸을 누르면 찾을 수 있어요.":"그림 사이 빨간 칸을 누르면 찾을 수 있어요.";
     boxTop.innerHTML=hidden?hiddenImgSVG(diffList):pairImgSVG(pair.a,diffList);
     boxBottom.innerHTML=hidden?"":pairImgSVG(pair.b,diffList);
     let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
@@ -695,7 +691,7 @@ const HIDDEN_IMG_ITEMS=[
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · ${remainLabel(total-found)}`;
-          if(found>=total){gameDone=true;gameStarted=false;var sb2=document.getElementById("findStartBtn");if(sb2){sb2.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb2.classList.remove("small");sb2.disabled=false;sb2.removeAttribute("disabled");sb2.style.background="#2e7d32";sb2.style.opacity="1";sb2.style.cursor="pointer";}msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
+          if(found>=total){gameDone=true;gameStarted=false;var sb2=document.getElementById("findStartBtn");if(sb2){sb2.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb2.classList.remove("small");sb2.disabled=false;sb2.removeAttribute("disabled");sb2.style.background="#2e7d32";sb2.style.opacity="1";sb2.style.cursor="pointer";}msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=hidden?`맞았어요! 숨은그림 ${total-found}개 남았어요.`:`맞았어요! 틀린 곳 ${total-found}곳 남았어요.`;
           return;
         }
@@ -731,8 +727,6 @@ const HIDDEN_IMG_ITEMS=[
   // 새 그림 버튼은 어느 것을 눌러도 시작 칸 없이 바로 찾는 중으로 시작한다.
   // (예전에는 이 버튼만 gameDone일 때만 자동 시작이라, 상태가 어긋나면 시작 칸이 되살아났다)
   refreshBtn.addEventListener("click",()=>startGame(false,true,false,true));
-  againBtn.addEventListener("click",()=>startGame(false,true,false,true));
-  document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false,true,false,true));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
     if(!gameStarted){msg.textContent="먼저 빨간 칸을 눌러 주세요.";return;}
