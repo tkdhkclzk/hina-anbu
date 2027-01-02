@@ -201,8 +201,8 @@
   /* 공통 button{max-width:340px}에 막히지 않게 ID로 지정: 그림과 같은 너비로 우측 끝까지 꽉 차게 */
   #findStartBtn.find-start-bar{touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;width:100%;max-width:none;min-width:0;margin:0;justify-self:stretch;align-self:stretch;box-sizing:border-box;min-height:0;padding:10px 12px;background:#c62828;color:#fff;border:0;border-radius:0;font-size:26px;font-weight:900;line-height:1.25;cursor:pointer}
   #findStartBtn.find-start-bar span{pointer-events:none}
-  #findStartBtn.find-start-bar .remain-num{color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900}
-  #findStartBtn.find-start-bar.small{min-height:0;padding:4px 10px;border-radius:0;font-size:18px;font-weight:800;line-height:1.2}
+  #findStartBtn.find-start-bar .remain-num{color:#d40000;background:#fff;border-radius:999px;padding:2px 16px;font-size:1.15em;font-weight:900}
+  #findStartBtn.find-start-bar.small{min-height:0;padding:12px 12px;border-radius:0;font-size:34px;font-weight:900;line-height:1.3}
   .diff-title .title-pc{display:none}
   @media(min-width:900px){
     .diff-wrap{grid-template-columns:1fr 1fr;gap:14px;max-width:1280px;margin-left:auto;margin-right:auto;align-items:start}
@@ -221,7 +221,7 @@
   }
   @media(max-height:720px){
     #findStartBtn.find-start-bar{font-size:22px;padding:6px 10px;line-height:1.2}
-    #findStartBtn.find-start-bar.small{font-size:16px;padding:3px 8px}
+    #findStartBtn.find-start-bar.small{font-size:30px;padding:10px 10px}
   }
   /* 숨은그림찾기: 그림 한 장만 크게, 한 화면에 들어오게 */
   .diff-wrap.hidden-mode{
@@ -235,11 +235,11 @@
     .diff-wrap.hidden-mode>.diff-panel:first-child{grid-column:1/-1;grid-row:1}
   }
   @media(min-width:900px){
-    /* PC 가로 배치: 두 그림 나란히, 화면 가로를 꽉 채우게 크게.
-       모바일은 그대로 두고, PC에서만 높이 기준 축소를 풀어 가로 폭을 다 쓴다. */
-    section.news{width:calc(100vw - 32px);max-width:none}
+    /* PC 가로 배치: 두 그림 나란히 크게, 양쪽에 여백을 남겨 조금 줄인다.
+       모바일은 그대로 두고, PC에서만 높이 기준 축소를 풀어 가로 폭을 쓴다. */
+    section.news{width:calc(100vw - 140px);max-width:1440px}
     .diff-wrap{width:100%;max-width:none}
-    .diff-wrap.hidden-mode{width:min(1500px, 100%);max-width:none}
+    .diff-wrap.hidden-mode{width:min(1280px, 100%);max-width:none}
   }
 </style>
 </head>
@@ -573,8 +573,8 @@ const HIDDEN_IMG_ITEMS=[
   }
   function remainLabel(n){
     return currentKind==="hidden"
-      ? `숨은그림 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${n}개</span>`
-      : `틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${n}곳</span>`;
+      ? `숨은그림 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:2px 16px;font-size:1.15em;font-weight:900">${n}개</span>`
+      : `틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:2px 16px;font-size:1.15em;font-weight:900">${n}곳</span>`;
   }
   // 시작·새 그림 때 위 그림+칸+아래 그림이 화면 정가운데 다 보이게 부드럽게 이동한다.
   // 아래 고정 버튼 바가 없으니 화면 전체 높이의 가운데에 맞춘다.
