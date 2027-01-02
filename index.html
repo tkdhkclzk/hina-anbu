@@ -520,7 +520,7 @@ try {
 
 
 
-// 틀린그림찾기: 초안 그림체로 만든 그림 쌍(diff1a/b.jpg 등)을 위·아래로 보여준다. 그림 쌍은 랜덤으로 나오고, 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않는다. 같은 그림이라도 틀린 곳 조합·좌우·위아래가 매번 달라 패턴이 반복되지 않는다. 기본 쉽게(3곳), 어렵게 버튼(5곳).
+// 틀린그림찾기: 초안 그림체로 만든 그림 쌍(diff1a/b.jpg 등)을 위·아래로 보여준다. 그림 쌍은 랜덤으로 나오고, 당일에 나온 그림은 못 풀었어도 그날 다시 나오지 않는다. 같은 그림이라도 좌우·위아래·색감이 매번 달라 패턴이 반복되지 않는다. 기본 쉽게(3곳), 어렵게 버튼(5곳).
 (function(){
   const boxTop=document.getElementById("findSceneTop"), boxBottom=document.getElementById("findSceneBottom");
   const easyBtn=document.getElementById("findEasyBtn"), hardBtn=document.getElementById("findHardBtn");
@@ -538,31 +538,30 @@ const HIDDEN_IMG_ITEMS=[
     {key:"lantern",name:"🏮 등불을",x:239,y:511}
   ];
 
-  // 초안 그림 쌍: a=원본, b=바뀐 그림. diffs 좌표는 그림 기준 0~1000, pts가 여러 개면 그중 하나를 눌러도 맞은 것으로 친다(사과처럼 여러 군데 생긴 차이).
-  // mask/masks는 [중심x,중심y,가로반경,세로반경] 직사각형 범위다. 찾을 틀린 곳을 반대쪽 그림으로 덮을 때
-  // 실제로 달라진 부분 전체(고양이 꼬리·파라솔 양쪽 끝·지붕 끝·해 햇살까지)가 범위 안에 완전히 들어가야
-  // 끝부분만 옛 색으로 남는 일이 없다. 범위는 그림 쌍 픽셀 차이를 재서 정했다.
+  // 그림 쌍: a=원본, b=바뀐 그림. diffs 좌표는 그림 기준 0~1000, pts가 여러 개면 그중 하나를 눌러도 맞은 것으로 친다(사과처럼 여러 군데 생긴 차이).
+  // 그림은 원본 쌍을 그대로 보여준다. 조각을 복사해 붙이거나 반대쪽 그림으로 덮으면
+  // 구름·동물 테두리가 흐려져 그리다 만 그림처럼 보일 수 있어 그런 방식은 쓰지 않는다.
   const DIFF_PAIRS=[
     {a:"diff1a.jpg",b:"diff1b.jpg",diffs:[ // 시골 마을: 해→달, 닭 한 마리 없음, 소나무 사과, 지붕 빨강, 항아리 추가
-      {key:"sun",pts:[[880,120]],mask:[888,130,60,105]},{key:"chicken",pts:[[495,840]],mask:[495,864,55,75]},
-      {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]],masks:[[675,129,35,40],[756,243,35,40],[593,351,35,40],[806,392,35,40]]},
-      {key:"roof",pts:[[185,440]],mask:[209,452,215,80]},{key:"jar",pts:[[945,630]],mask:[863,666,145,80]}],extras:[{key:"x-cloud",src:[295,105,75,45],dst:[285,180]},{key:"x-chicken",src:[495,860,50,65],dst:[255,900]}]},
+      {key:"sun",pts:[[880,120]]},{key:"chicken",pts:[[495,840]]},
+      {key:"apples",pts:[[680,120],[760,215],[585,340],[810,390]]},
+      {key:"roof",pts:[[185,440]]},{key:"jar",pts:[[945,630]]}]},
     {a:"diff2a.jpg",b:"diff2b.jpg",diffs:[ // 강가: 해→달, 오리 한 마리 없음, 빨간 돛 추가, 작은 구름 없음, 물고기 추가
-      {key:"sun",pts:[[118,112]],mask:[125,105,75,95]},{key:"duck",pts:[[234,736]],mask:[235,740,60,55]},
+      {key:"sun",pts:[[118,112]]},{key:"duck",pts:[[234,736]]},
       // 돛 전체와 양쪽 그림의 배 몸통 어디를 눌러도 맞은 것으로 친다.
-      {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]],mask:[634,710,65,130]},{key:"cloud",pts:[[414,363]],mask:[414,363,60,40]},
-      {key:"fish",pts:[[371,903]],mask:[371,904,45,35]}],extras:[{key:"x-duck",src:[350,780,45,48],dst:[180,860]},{key:"x-cloud",src:[415,365,60,40],dst:[760,285]}]},
+      {key:"sail",pts:[[638,700],[610,620],[665,740],[602,825]]},{key:"cloud",pts:[[414,363]]},
+      {key:"fish",pts:[[371,903]]}]},
     {a:"diff3a.jpg",b:"diff3b.jpg",diffs:[ // 장터: 해→달, 고양이 없음, 파라솔 파랑, 수박 추가, 구름 없음
-      {key:"sun",pts:[[775,115]],mask:[773,108,75,80]},{key:"cat",pts:[[840,800]],mask:[827,839,95,120]},
-      {key:"parasol",pts:[[360,235]],mask:[360,262,285,108]},{key:"watermelon",pts:[[215,475],[270,460]],mask:[263,504,105,65]},
-      {key:"cloud",pts:[[875,240]],mask:[880,253,115,60]}],extras:[{key:"x-cat",src:[840,815,55,75],dst:[735,855]},{key:"x-cloud2",src:[880,253,100,48],dst:[400,75]}]},
+      {key:"sun",pts:[[775,115]]},{key:"cat",pts:[[840,800]]},
+      {key:"parasol",pts:[[360,235]]},{key:"watermelon",pts:[[215,475],[270,460]]},
+      {key:"cloud",pts:[[875,240]]}]},
     {a:"diff4a.jpg",b:"diff4b.jpg",diffs:[ // 바닷가: 해→달, 갈매기 한 마리 없음, 등대 줄무늬 파랑, 배 빨강, 조개 추가
-      {key:"sun",pts:[[105,105]],mask:[120,110,80,85]},{key:"gull",pts:[[745,255]],mask:[755,277,60,35]},
-      {key:"lighthouse",pts:[[900,425]],mask:[900,440,45,70]},{key:"boat",pts:[[385,600]],mask:[409,642,65,35]},
-      {key:"shell",pts:[[600,885]],mask:[619,925,60,60]}],extras:[{key:"x-gull",src:[675,105,85,35],dst:[480,235]},{key:"x-gull2",src:[745,255,45,25],dst:[545,335]}]},
+      {key:"sun",pts:[[105,105]]},{key:"gull",pts:[[745,255]]},
+      {key:"lighthouse",pts:[[900,425]]},{key:"boat",pts:[[385,600]]},
+      {key:"shell",pts:[[600,885]]}]},
     {a:"diff5a.jpg",b:"diff5b.jpg",diffs:[ // 기존 초안 쌍(3곳): 해→달, 닭 한 마리 없음, 소나무 사과
-      {key:"sun",pts:[[75,100]],mask:[85,108,70,85]},{key:"chicken",pts:[[790,790]],mask:[790,814,60,85]},
-      {key:"apples",pts:[[190,180],[395,165],[80,330]],masks:[[201,195,40,45],[403,190,40,45],[85,337,40,45]]}],extras:[{key:"x-cloud",src:[232,70,48,24],dst:[720,105]},{key:"x-cloud2",src:[558,80,48,32],dst:[870,165]}]}
+      {key:"sun",pts:[[75,100]]},{key:"chicken",pts:[[790,790]]},
+      {key:"apples",pts:[[190,180],[395,165],[80,330]]}]}
   ];
   let currentPairId=null;
   // 당일에 나온 그림 쌍은 못 풀었어도 그날 다시 나오지 않게 기기에 저장한다. 다음 날 초기화.
@@ -574,19 +573,17 @@ const HIDDEN_IMG_ITEMS=[
       const raw=JSON.parse(localStorage.getItem(PAIR_SEEN_KEY)||"null");
       if(raw&&raw.date===todayStr()&&Array.isArray(raw.ids)) seen=raw.ids.filter(n=>Number.isInteger(n)&&n>=0&&n<DIFF_PAIRS.length);
     }catch(e){}
-    let avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>(DIFF_PAIRS[i].diffs.length+(DIFF_PAIRS[i].extras||[]).length)>=need&&!seen.includes(i));
+    let avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>DIFF_PAIRS[i].diffs.length>=need&&!seen.includes(i));
     if(!avail.length){ // 오늘 다 나왔으면 기록을 비우고 다시 뽑는다
-      seen=[]; avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>(DIFF_PAIRS[i].diffs.length+(DIFF_PAIRS[i].extras||[]).length)>=need);
+      seen=[]; avail=DIFF_PAIRS.map((pr,i)=>i).filter(i=>DIFF_PAIRS[i].diffs.length>=need);
     }
     const id=avail[Math.floor(Math.random()*avail.length)];
     seen.push(id);
     try{ localStorage.setItem(PAIR_SEEN_KEY,JSON.stringify({date:todayStr(),ids:seen})); }catch(e){}
     return id;
   }
-  // 매번 다른 패턴: 코드로 그린 물건은 쓰지 않는다. 기존 그림 쌍의 틀린 곳 조합을 랜덤으로 고르고,
-  // 같은 그림 안에 이미 있는 구름·닭·오리·갈매기·조개 조각을 통째로 다른 자리에 복사해 틀린 곳을 추가한다.
-  // 조각은 물건 전체가 들어가게 잡고, 붙이는 자리는 배경이 비슷한 빈 곳으로 골라 잘린 조각처럼 보이지 않게 한다.
-  // 좌우 뒤집기·위아래 바꾸기·색감 바꾸기도 섞여 조합이 수백 가지라 같은 패턴이 잘 안 나온다.
+  // 매번 다른 패턴: 원본 그림 쌍은 그대로 두고 좌우 뒤집기·위아래 바꾸기·색감·힌트 순서만 바꾼다.
+  // 조각을 붙이거나 덮개를 씌우지 않아 모든 물건이 처음부터 끝까지 다 그려진 모습으로 보인다.
   let currentPattern=null;
   const PATTERN_SEEN_KEY="hina-anbu-diff-patterns-v2";
   function makePattern(pair,pairId){
@@ -598,17 +595,10 @@ const HIDDEN_IMG_ITEMS=[
     }catch(e){}
     let pattern=null;
     for(let attempt=0;attempt<30;attempt++){
-      // 기존 그림 조각 복사본 2개를 한쪽 그림에만 넣는다.
-      const extras=(pair.extras||[]).map(o=>({key:o.key,src:o.src,dst:o.dst,side:Math.random()<0.5?"top":"bottom"}));
-      // 찾을 순서: 기존 틀린 곳 1개 + 그림 조각 1개를 앞에 보장하고 나머지는 랜덤 섞기.
-      const origKeys=shuffle(pair.diffs.map(d=>d.key));
-      const exKeys=shuffle(extras.map(o=>o.key));
-      const rest=shuffle(origKeys.slice(1).concat(exKeys.slice(1)));
-      const order=[origKeys[0],exKeys[0]].filter(Boolean).concat(rest);
+      const order=shuffle(pair.diffs.map(d=>d.key));
       pattern={pairId,flip:Math.random()<0.5,swap:Math.random()<0.5,
-        filter:filters[Math.floor(Math.random()*filters.length)],extras,order};
-      pattern.key=[pairId,pattern.flip?1:0,pattern.swap?1:0,order.join(","),
-        extras.map(o=>o.key+o.side).join(",")].join("|");
+        filter:filters[Math.floor(Math.random()*filters.length)],order};
+      pattern.key=[pairId,pattern.flip?1:0,pattern.swap?1:0,pattern.filter,order.join(",")].join("|");
       if(!seen.includes(pattern.key)) break;
     }
     seen.push(pattern.key);
@@ -617,48 +607,16 @@ const HIDDEN_IMG_ITEMS=[
   }
   function pairImgSVG(file,list,opts){
     opts=opts||{};
-    const flip=!!opts.flip, fx=x=>flip?1000-x:x;
+    const flip=!!opts.flip;
     const imgTransform=flip?' transform="translate(400 0) scale(-1 1)"':"";
     const imgStyle=opts.filter?` style="filter:${opts.filter}"`:"";
-    let defs="", patches="";
-    // 아래 그림은 위 그림과 같은 그림으로 시작하고, 이번 판에 찾을 틀린 곳만
-    // 반대쪽 그림 조각으로 덮는다. 안 찾을 곳은 처음부터 똑같아서 잔상이 남지 않고,
-    // 덮개가 다른 틀린 곳을 지우는 일도 없다.
-    // 덮개 범위는 실제로 달라진 부분 전체(파라솔 양쪽 끝·지붕 끝·항아리 끝까지)보다
-    // 크게 잡아 경계가 하늘·땅 같은 배경에서 흐려지게 한다.
-    (opts.patches||[]).forEach((d,i)=>{
-      const rects=d.masks||[d.mask||[d.pts[0][0],d.pts[0][1],95,85]];
-      const fid="pblur"+opts.uid+"_"+i, mid="pmsk"+opts.uid+"_"+i;
-      const shapes=rects.map(m=>{
-        const cx=fx(m[0]);
-        const x=(cx-m[2]-30)/1000*400, y=(m[1]-m[3]-36)/1000*295;
-        const w=(m[2]+30)*2/1000*400, h=(m[3]+36)*2/1000*295;
-        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="7" fill="#fff"/>`;
-      }).join("");
-      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>`+
-        `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><g filter="url(#${fid})">${shapes}</g></mask>`;
-      // mask를 뒤집힌 image에 직접 걸면 덮개 위치까지 같이 뒤집혀 반대쪽에 붙는다.
-      // 그래서 mask는 뒤집지 않는 g에 걸고, 안쪽 image만 뒤집는다.
-      patches+=`<g mask="url(#${mid})"><image href="${opts.patchFile}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle}/></g>`;
-    });
-    // 추가 틀린 곳은 코드로 그리지 않고, 같은 그림(a) 안의 조각을 그대로 복사해 다른 자리에 붙인다.
-    const extraSvg=(opts.extras||[]).map((o,i)=>{
-      const [scx,scy,srx,sry]=o.src, [dx,dy]=o.dst;
-      const fid="xblur"+opts.uid+"_"+i, mid="xmsk"+opts.uid+"_"+i;
-      const ecx=fx(dx)/1000*400, ecy=dy/1000*295, erx=(srx+24)/1000*400, ery=(sry+20)/1000*295;
-      defs+=`<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>`+
-        `<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="295"><rect x="0" y="0" width="400" height="295" fill="#000"/><ellipse cx="${ecx.toFixed(1)}" cy="${ecy.toFixed(1)}" rx="${erx.toFixed(1)}" ry="${ery.toFixed(1)}" fill="#fff" filter="url(#${fid})"/></mask>`;
-      const tx=flip?(fx(dx)+scx)/1000*400:(dx-scx)/1000*400, ty=(dy-scy)/1000*295;
-      const tr=`translate(${tx.toFixed(1)} ${ty.toFixed(1)})${flip?" scale(-1 1)":""}`;
-      // 여기도 mask는 g에 걸어야 뒤집힌 그림에서 조각이 제자리에 붙는다.
-      return `<g mask="url(#${mid})"><image href="${opts.extraFile}" x="0" y="0" width="400" height="295" preserveAspectRatio="none" transform="${tr}"${imgStyle}/></g>`;
-    }).join("");
     const hits=list.map(d=>{
       const [mx,my]=[d.pts[0][0]/1000*400,d.pts[0][1]/1000*295];
       const circles=d.pts.map(([px,py])=>`<circle class="hit" cx="${px/1000*400}" cy="${py/1000*295}" r="40"/>`).join("");
       return `<g class="diff-el" data-i="${d.key}" role="button" aria-label="틀린 곳">${circles}<circle class="marker" cx="${mx}" cy="${my}" r="30"/></g>`;
     }).join("");
-    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs><image href="${file}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle}/>${patches}${extraSvg}${hits}</svg>`;
+    // 원본 그림을 그대로 표시한다. 복사 조각·덮개가 없어 테두리가 끊기거나 흐려지지 않는다.
+    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><image href="${file}" x="0" y="0" width="400" height="295" preserveAspectRatio="none"${imgTransform}${imgStyle}/>${hits}</svg>`;
   }
   function hiddenImgSVG(list){
     const hits=list.map(d=>`<g class="diff-el" data-i="${d.key}" role="button" aria-label="숨은그림"><circle class="hit" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="34"/><circle class="marker" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="26"/></g>`).join("");
@@ -713,7 +671,7 @@ const HIDDEN_IMG_ITEMS=[
     // 쉽게/어렵게만 바꿀 때는 지금 그림 쌍을 유지하되, 어렵게인데 차이 3곳짜리 쌍이면 새로 뽑는다.
     let pair=null;
     if(currentKind!=="hidden"){
-      if(!(keepKind&&currentPairId!==null&&(DIFF_PAIRS[currentPairId].diffs.length+(DIFF_PAIRS[currentPairId].extras||[]).length)>=(hardMode?5:3))) currentPairId=pickPairId();
+      if(!(keepKind&&currentPairId!==null&&DIFF_PAIRS[currentPairId].diffs.length>=(hardMode?5:3))) currentPairId=pickPairId();
       pair=DIFF_PAIRS[currentPairId];
     }
     const hidden=currentKind==="hidden";
@@ -733,23 +691,18 @@ const HIDDEN_IMG_ITEMS=[
     }else{
       // 패턴을 새로 뽑는다. 쉽게/어렵게만 바꿀 때는 같은 패턴을 유지하고 찾을 개수만 바꾼다.
       if(!(keepKind&&currentPattern&&currentPattern.pairId===currentPairId)) currentPattern=makePattern(pair,currentPairId);
-      const activeKeys=new Set(currentPattern.order.slice(0,total));
       const flip=currentPattern.flip, fx=x=>flip?1000-x:x;
-      diffList=[];
-      pair.diffs.forEach(d=>{
-        if(activeKeys.has(d.key)) diffList.push({key:d.key,pts:d.pts.map(([px,py])=>[fx(px),py])});
-      });
-      currentPattern.extras.forEach(o=>{
-        if(activeKeys.has(o.key)) diffList.push({key:o.key,pts:[[fx(o.dst[0]),o.dst[1]]]});
-      });
-      diffList=shuffle(diffList,rng);
+      // 보이는 틀린 곳은 전부 눌린다. 쉽게는 그중 3곳, 어렵게는 5곳을 찾으면 끝난다.
+      // 힌트 순서는 패턴의 order를 따르도록 diffList를 그 순서로 정렬한다.
+      const byKey=new Map(pair.diffs.map(d=>[d.key,{key:d.key,pts:d.pts.map(([px,py])=>[fx(px),py])}]));
+      diffList=currentPattern.order.map(k=>byKey.get(k)).filter(Boolean);
     }
     const findTextEl=document.getElementById("findText");
     if(hidden){
       findTextEl.textContent="찾아 보세요. 그림 속 이 3개를 찾아 눌러 보세요. 그림 아래 빨간 칸을 먼저 눌러 주세요.";
       findTextEl.style.fontSize="30px"; findTextEl.style.fontWeight="800";
     }else{
-      findTextEl.textContent=hardMode?"틀린 곳이 5곳이에요. 그림 사이 빨간 칸을 누르고 천천히 살펴보세요.":"그림을 보고, 그림 사이 빨간 칸을 눌러 시작해 주세요.";
+      findTextEl.textContent=hardMode?"틀린 곳 5곳을 모두 찾아보세요. 그림 사이 빨간 칸을 누르고 천천히 살펴보세요.":"틀린 곳 중 3곳을 찾으면 돼요. 그림 사이 빨간 칸을 눌러 시작해 주세요.";
       findTextEl.style.fontSize=""; findTextEl.style.fontWeight="";
     }
     var sb=document.getElementById("findStartBtn");if(sb){sb.disabled=false;sb.removeAttribute("disabled");sb.classList.remove("small");sb.innerHTML=`▶️ 여기를 눌러 시작하기<span style="display:block;font-size:.78em;margin-top:2px">${hidden?`숨은그림 ${total}개 찾기`:`틀린 곳 ${total}곳`}</span>`;sb.style.background="#c62828";sb.style.opacity="1";sb.style.cursor="pointer";}
@@ -758,14 +711,10 @@ const HIDDEN_IMG_ITEMS=[
       boxTop.innerHTML=hiddenImgSVG(diffList);
       boxBottom.innerHTML="";
     }else{
-      const pat=currentPattern, activeKeys=new Set(pat.order.slice(0,total));
+      const pat=currentPattern;
       const topFile=pat.swap?pair.b:pair.a, bottomFile=pat.swap?pair.a:pair.b;
-      const activeDiffs=pair.diffs.filter(d=>activeKeys.has(d.key));
-      const exTop=pat.extras.filter(o=>activeKeys.has(o.key)&&o.side==="top");
-      const exBottom=pat.extras.filter(o=>activeKeys.has(o.key)&&o.side==="bottom");
-      boxTop.innerHTML=pairImgSVG(topFile,diffList,{flip:pat.flip,filter:pat.filter,extras:exTop,extraFile:pair.a,uid:gameSeq+"t"});
-      // 아래 그림도 위 그림으로 시작해 찾을 곳만 반대쪽 그림으로 덮는다.
-      boxBottom.innerHTML=pairImgSVG(topFile,diffList,{flip:pat.flip,filter:pat.filter,extras:exBottom,extraFile:pair.a,patches:activeDiffs,patchFile:bottomFile,uid:gameSeq+"b"});
+      boxTop.innerHTML=pairImgSVG(topFile,diffList,{flip:pat.flip,filter:pat.filter});
+      boxBottom.innerHTML=pairImgSVG(bottomFile,diffList,{flip:pat.flip,filter:pat.filter});
     }
     let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
     renderHiddenTargets();
