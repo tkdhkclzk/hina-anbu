@@ -221,6 +221,17 @@
     #findStartBtn.find-start-bar{font-size:22px;padding:6px 10px;line-height:1.2}
     #findStartBtn.find-start-bar.small{font-size:16px;padding:3px 8px}
   }
+  /* 숨은그림찾기: 그림 한 장만 크게, 한 화면에 들어오게 */
+  .diff-wrap.hidden-mode{
+    width:min(100%, max(300px, calc((100vh - 190px) * 1.356)));
+    width:min(100%, max(300px, calc((100dvh - 190px) * 1.356)));
+  }
+  @media(min-width:900px){
+    .diff-wrap.hidden-mode{grid-template-columns:1fr;
+      width:min(860px, 100%, max(520px, calc((100vh - 190px) * 1.356)));
+      width:min(860px, 100%, max(520px, calc((100dvh - 190px) * 1.356)));}
+    .diff-wrap.hidden-mode>.diff-panel:first-child{grid-column:1/-1;grid-row:1}
+  }
   @media(min-width:900px){
     /* PC 가로 배치: 두 그림 나란히 + 아래 칸이 한 화면에 들어오게 */
     .diff-wrap{
@@ -274,7 +285,7 @@
 
 
   <section class="news" aria-label="오늘의 틀린그림찾기">
-    <div class="label">틀린 그림 찾기</div>
+    <div class="label" id="findTitle">틀린 그림 찾기</div>
     <p class="news-sub" id="findTodayLabel">들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸</p>
     <p class="text" id="findText">그림을 보고, 그림 사이 빨간 칸을 눌러 시작해 주세요.</p>
     <div class="diff-wrap" id="diffWrap">
@@ -708,12 +719,41 @@ try {
       const pt=([ax,ay])=>[e[1]+ax*sc,(e[2]+ay*sc)*1.18];
       const [mx,my]=pt(d.at); const r=d.r*(hardMode?0.88:1);
       const circles=d.hits.map(h=>{const [hx,hy]=pt(h);return `<circle class="hit" cx="${hx}" cy="${hy}" r="${r+8}"/>`;}).join("");
-      return `<g class="diff-el" data-i="${d.key}" role="button" aria-label="틀린 곳">${circles}<circle class="marker" cx="${mx}" cy="${my}" r="${r}"/></g>`;
+      return `<g class="diff-el" data-i="${d.key}" role="button" aria-label="${currentKind==='hidden'?'숨은그림':'틀린 곳'}">${circles}<circle class="marker" cx="${mx}" cy="${my}" r="${r}"/></g>`;
     }).join("");
     // feTurbulence+feDisplacementMap으로 선을 살짝 흔들어 사람이 손으로 그린 그림체로
     return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8"/></filter><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#7a5a30" opacity=".06"/></pattern></defs><g filter="url(#handDrawn)"><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g></g><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/>${hits}</svg>`;
   }
   let currentDiff=null,currentFound=null,hintsLeft=3,gameStarted=false,gameDone=false,gameSeq=0;
+  // 숨은그림찾기: 새 그림 4번에 1번쯤 섞여 나온다 (틀린그림 3번 → 숨은그림 1번)
+  let gameRound=0,currentKind="diff",currentTotal=3,hiddenNames=[];
+  const HIDDEN_INFO={
+    rabbit:["🐰","토끼를",[0,0],44], duck:["🦆","오리를",[0,2],44], butterfly:["🦋","나비를",[0,0],42],
+    crab:["🦀","게를",[0,0],42], mushroom:["🍄","버섯을",[0,4],42], bird:["🐦","새를",[0,0],40],
+    flower:["🌸","꽃을",[0,-8],40], lantern:["🏮","등불을",[0,0],42], boat:["⛵","돛단배를",[0,0],48],
+    deer:["🦌","사슴을",[0,-4],48], umbrella:["☂️","우산을",[0,-8],46], house:["🏠","집을",[0,0],52],
+    lighthouse:["🗼","등대를",[0,0],46], tree:["🌳","나무를",[0,-18],50], pine:["🌲","소나무를",[0,-14],48],
+    sun:["☀️","해를",[0,0],42], cloud:["☁️","구름을",[0,0],46], stall:["🏪","가게를",[0,0],52],
+    card:["🃏","화투 그림을",[0,0],46], child:["🧒","아이를",[0,-4],44], woman:["👩","아주머니를",[0,-4],46],
+    man:["👨","아저씨를",[0,-8],46], grandma:["👵","할머니를",[0,-4],46], grandpa:["👴","할아버지를",[0,-8],46],
+    person:["🧍","사람을",[0,-6],44], bridge:["🌉","다리를",[0,4],52], fence:["🚧","울타리를",[0,0],48],
+    mountain:["⛰️","산을",[0,-8],52], clothesline:["👕","빨래를",[0,4],54]
+  };
+  const HIDDEN_PRIORITY=["rabbit","duck","butterfly","crab","mushroom","bird","flower","lantern","boat","deer","umbrella","card","child","woman","man","grandma","grandpa","person","house","lighthouse","stall","tree","pine","sun","cloud","bridge","fence","mountain","clothesline"];
+const HIDDEN_IMG_ITEMS=[
+    {key:"rabbit",name:"🐰 토끼를",x:582,y:554},{key:"duck",name:"🦆 오리를",x:856,y:660},
+    {key:"butterfly",name:"🦋 나비를",x:676,y:893},{key:"mushroom",name:"🍄 버섯을",x:68,y:784},
+    {key:"lantern",name:"🏮 등불을",x:239,y:511}
+  ];
+  function hiddenImgSVG(list){
+    const hits=list.map(d=>`<g class="diff-el" data-i="${d.key}" role="button" aria-label="숨은그림"><circle class="hit" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="34"/><circle class="marker" cx="${d.x/1000*400}" cy="${d.y/1000*295}" r="26"/></g>`).join("");
+    return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><image href="hidden.jpg" x="0" y="0" width="400" height="295" preserveAspectRatio="xMidYMid slice"/>${hits}</svg>`;
+  }
+  function remainLabel(n){
+    return currentKind==="hidden"
+      ? `숨은그림 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${n}개</span>`
+      : `틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${n}곳</span>`;
+  }
   // 시작·새 그림 때 위 그림+칸+아래 그림이 화면 정가운데 다 보이게 부드럽게 이동한다.
   // 아래 고정 버튼 바가 없으니 화면 전체 높이의 가운데에 맞춘다.
   function scrollFindToCenter(){
@@ -731,7 +771,7 @@ try {
       window.scrollTo({top:target,behavior:reduceMotion?"auto":"smooth"});
     });
   }
-  function startGame(todayFixed,scrollToGame){
+  function startGame(todayFixed,scrollToGame,keepKind){
     gameSeq++;
     const rng=todayFixed?seeded(dayIndex*2654435761):null;
     document.getElementById("findTodayLabel").textContent=todayFixed?"들어올 때마다 새 그림이에요. 다 찾으면 꽃 도장을 받아요 🌸":"새 그림이에요. 천천히 찾아보세요 🌿";
@@ -739,38 +779,62 @@ try {
     if(todayFixed){idx=Math.floor(rng()*SCENES.length);}
     else{do{idx=Math.floor(Math.random()*SCENES.length);}while(SCENES.length>1&&idx===lastSceneIndex);}
     lastSceneIndex=idx; const scene=SCENES[idx];
-    const total=hardMode?7:3;
-    document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 그림 사이 빨간 칸을 누르고 천천히 살펴보세요.":"그림을 보고, 그림 사이 빨간 칸을 눌러 시작해 주세요.";
+    // 새 그림을 누를 때마다 틀린그림 3번, 숨은그림 1번 순서로 섞인다.
+    // 쉽게/어렵게만 바꿀 때는 지금 종류를 그대로 유지한다.
+    if(!(keepKind&&currentKind)){ gameRound++; currentKind=(gameRound%4===0)?"hidden":"diff"; }
+    const hidden=currentKind==="hidden";
+    const total=hidden?(hardMode?3:1):(hardMode?7:3);
+    currentTotal=total; hiddenNames=[];
     gameStarted=false; gameDone=false;
-    var sb=document.getElementById("findStartBtn");if(sb){sb.disabled=false;sb.removeAttribute("disabled");sb.classList.remove("small");sb.innerHTML=`▶️ 여기를 눌러 시작하기<span style="display:block;font-size:.78em;margin-top:2px">틀린 곳 ${total}곳</span>`;sb.style.background="#c62828";sb.style.opacity="1";sb.style.cursor="pointer";}
-    msg.textContent="그림 사이 빨간 칸을 누르면 찾을 수 있어요."; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";
-    // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
-    const candidates=[];
-    scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
-    const diffList=[]; const perEl={};
-    const maxPerEl=hardMode?2:1; // 쉬운 버전은 한 요소에서 한 곳만
-    const centerOf=c=>{const e=scene.els[c.i];const sc=e[3]*1.1;return [e[1]+c.at[0]*sc,(e[2]+c.at[1]*sc)*1.18];};
-    for(const c of shuffle(candidates,rng)){
-      if(diffList.length>=total) break;
-      if((perEl[c.i]||0)>=maxPerEl) continue;
-      if(!hardMode){ // 쉬운 버전은 틀린 곳끼리 멀리 떨어지게 골라 헷갈리지 않게
-        const [cx,cy]=centerOf(c);
-        if(diffList.some(d=>{const [dx,dy]=centerOf(d);return Math.hypot(cx-dx,cy-dy)<95;})) continue;
+    const wrap=document.getElementById("diffWrap");
+    if(wrap) wrap.classList.toggle("hidden-mode",hidden);
+    if(boxBottom.parentElement) boxBottom.parentElement.style.display=hidden?"none":"";
+    const titleEl=document.getElementById("findTitle");
+    if(titleEl) titleEl.textContent=hidden?"숨은 그림 찾기":"틀린 그림 찾기";
+    let diffList=[];
+    if(hidden){
+      diffList=shuffle(HIDDEN_IMG_ITEMS.slice(),rng).slice(0,total).map(o=>({key:o.key,part:"hidden",x:o.x,y:o.y,r:26}));
+      hiddenNames=diffList.map(d=>HIDDEN_IMG_ITEMS.find(o=>o.key===d.key).name);
+    }else{
+      // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
+      const candidates=[];
+      scene.els.forEach((e,i)=>{ if(e[4]===1) partsOf(e[0]).forEach(part=>candidates.push({i,part:part.id,at:part.at,hits:part.hits,r:part.r,key:i+":"+part.id})); });
+      const perEl={};
+      const maxPerEl=hardMode?2:1; // 쉬운 버전은 한 요소에서 한 곳만
+      const centerOf=c=>{const e=scene.els[c.i];const sc=e[3]*1.1;return [e[1]+c.at[0]*sc,(e[2]+c.at[1]*sc)*1.18];};
+      for(const c of shuffle(candidates,rng)){
+        if(diffList.length>=total) break;
+        if((perEl[c.i]||0)>=maxPerEl) continue;
+        if(!hardMode){ // 쉬운 버전은 틀린 곳끼리 멀리 떨어지게 골라 헷갈리지 않게
+          const [cx,cy]=centerOf(c);
+          if(diffList.some(d=>{const [dx,dy]=centerOf(d);return Math.hypot(cx-dx,cy-dy)<95;})) continue;
+        }
+        perEl[c.i]=(perEl[c.i]||0)+1; diffList.push(c);
       }
-      perEl[c.i]=(perEl[c.i]||0)+1; diffList.push(c);
+      for(const c of shuffle(candidates,rng)){ if(diffList.length>=total) break; if(!diffList.includes(c)) diffList.push(c); }
     }
-    for(const c of shuffle(candidates,rng)){ if(diffList.length>=total) break; if(!diffList.includes(c)) diffList.push(c); }
-    boxTop.innerHTML=sceneSVG(scene,diffList,"top");
-    boxBottom.innerHTML=sceneSVG(scene,diffList,"bottom");
+    const findTextEl=document.getElementById("findText");
+    if(hidden){
+      findTextEl.textContent=hiddenNames.join(", ")+" 찾아 눌러 보세요. 그림 아래 빨간 칸을 먼저 눌러 주세요.";
+      findTextEl.style.fontSize="30px"; findTextEl.style.fontWeight="800";
+    }else{
+      findTextEl.textContent=hardMode?"틀린 곳이 더 많아요. 그림 사이 빨간 칸을 누르고 천천히 살펴보세요.":"그림을 보고, 그림 사이 빨간 칸을 눌러 시작해 주세요.";
+      findTextEl.style.fontSize=""; findTextEl.style.fontWeight="";
+    }
+    var sb=document.getElementById("findStartBtn");if(sb){sb.disabled=false;sb.removeAttribute("disabled");sb.classList.remove("small");sb.innerHTML=`▶️ 여기를 눌러 시작하기<span style="display:block;font-size:.78em;margin-top:2px">${hidden?`숨은그림 ${total}개 찾기`:`틀린 곳 ${total}곳`}</span>`;sb.style.background="#c62828";sb.style.opacity="1";sb.style.cursor="pointer";}
+    msg.textContent=hidden?"그림 아래 빨간 칸을 누르면 찾을 수 있어요.":"그림 사이 빨간 칸을 누르면 찾을 수 있어요."; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";
+    boxTop.innerHTML=hidden?hiddenImgSVG(diffList):sceneSVG(scene,diffList,"top");
+    boxBottom.innerHTML=hidden?"":sceneSVG(scene,diffList,"bottom");
     let found=0; const foundSet=new Set(); currentDiff=diffList; currentFound=foundSet; hintsLeft=3;
     if(window.__anbu){window.__anbu.findFound=0;window.__anbu.findTotal=total;window.__anbu.findDone=false;}
     // 부분 판정: 각 틀린 부분의 눌림 지점들 중 가장 가까운 곳으로 판정 (집 굴뚝/문처럼 부분별 따로 인정)
-    const tapRange=hardMode?52:76;
+    const tapRange=hidden?32:(hardMode?52:76);
     const diffPoints=diffList.map(d=>{
+      if(hidden) return {key:d.key, pts:[[d.x/1000*400,d.y/1000*295]]};
       const e=scene.els[d.i]; const sc=e[3]*1.1;
       return {key:d.key, pts:d.hits.map(([ax,ay])=>[e[1]+ax*sc,(e[2]+ay*sc)*1.18])};
     });
-    [boxTop,boxBottom].forEach(box=>{
+    (hidden?[boxTop]:[boxTop,boxBottom]).forEach(box=>{
       const svg=box.querySelector("svg");
       if(!svg) return;
       svg.addEventListener("pointerdown",ev=>{
@@ -796,11 +860,12 @@ try {
           foundSet.add(best); found++;
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
-          var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${total-found}곳</span>`;
+          var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · ${remainLabel(total-found)}`;
           if(found>=total){gameDone=true;gameStarted=false;var sb2=document.getElementById("findStartBtn");if(sb2){sb2.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb2.classList.remove("small");sb2.disabled=false;sb2.removeAttribute("disabled");sb2.style.background="#2e7d32";sb2.style.opacity="1";sb2.style.cursor="pointer";}msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
-          else msg.textContent=`잘 찾으셨어요! 틀린 곳 ${total-found}곳`;
+          else msg.textContent=hidden?`잘 찾으셨어요! 숨은그림 ${total-found}개 남았어요.`:`잘 찾으셨어요! 틀린 곳 ${total-found}곳`;
           return;
         }
+        if(hidden){msg.textContent="괜찮아요. 천천히 다시 찾아보세요.";return;}
         const mark=document.createElementNS("http://www.w3.org/2000/svg","g");
         mark.setAttribute("pointer-events","none");
         mark.innerHTML=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#8a6a4a" stroke-width="4" opacity=".7"/><path d="M${x-11} ${y-11} L${x+11} ${y+11} M${x+11} ${y-11} L${x-11} ${y+11}" stroke="#8a6a4a" stroke-width="4" opacity=".7"/>`;
@@ -815,7 +880,7 @@ try {
     hardMode=hard;
     easyBtn.classList.toggle("on",!hard);
     hardBtn.classList.toggle("on",hard);
-    startGame(false,true);
+    startGame(false,true,true);
   }
   easyBtn.addEventListener("click",()=>setMode(false));
   hardBtn.addEventListener("click",()=>setMode(true));
@@ -824,7 +889,7 @@ try {
   document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false,true));
   document.getElementById("hintBtn").addEventListener("click",()=>{
     if(!currentDiff||!currentFound)return;
-    if(!gameStarted){msg.textContent="먼저 그림 사이 빨간 칸을 눌러 주세요.";return;}
+    if(!gameStarted){msg.textContent="먼저 빨간 칸을 눌러 주세요.";return;}
     const target=currentDiff.find(d=>!currentFound.has(d.key));
     if(!target){msg.textContent="이미 다 찾으셨어요! 🎉";return;}
     if(hintsLeft<=0){msg.textContent="힌트를 다 쓰셨어요. 천천히 비교해 보세요.";return;}
@@ -836,13 +901,13 @@ try {
     if(gameDone||this.textContent.indexOf("축하해요")>=0){gameDone=false;startGame(false,true);return;}
     if(gameStarted) return;
     gameStarted=true;
-    var m=this.textContent.match(/(\d+)곳/);this.innerHTML='🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">'+(m?m[1]:"3")+"곳</span>";
+    var m=this.textContent.match(/(\d+)(?:곳|개)/);this.innerHTML='🔍 찾는 중... · '+remainLabel(m?m[1]:currentTotal);
     this.classList.add("small");
     this.disabled=false; this.removeAttribute("disabled");
     this.style.background="#8a6a4a";
     this.style.opacity="1";
     this.style.cursor="default";
-    document.getElementById("findText").textContent="위·아래 그림에서 다른 곳을 눌러 보세요.";
+    document.getElementById("findText").textContent=currentKind==="hidden"?(hiddenNames.join(", ")+" 찾아 눌러 보세요."):"위·아래 그림에서 다른 곳을 눌러 보세요.";
     msg.textContent="";
     scrollFindToCenter();
   });
