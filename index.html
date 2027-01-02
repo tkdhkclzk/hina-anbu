@@ -812,6 +812,14 @@ let speakUtterances = [];  // 읽는 동안 음성 객체가 사라져 중간에
 let speakResumeTimer = null;
 let speakStartTimer = null; // 여러 번 빠르게 눌렀을 때 마지막 클릭만 시작하게 한다
 function resetVoiceBtns(){ voiceBtns.forEach(b=>{ if(b) b.textContent = "🔊 읽어주기"; }); }
+// 음성 목록을 미리 불러 둔다. 특정 음성을 고르지는 않으므로
+// 목소리는 아까처럼 기기 기본 한국어 음성 그대로다.
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  if (speechSynthesis.addEventListener) {
+    speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices());
+  }
+}
 // 음성은 아까처럼 기기 기본 한국어 음성 그대로 쓴다.
 // 특정 음성을 골라 지정하면 기기마다 목소리가 달라져 버리므로 지정하지 않는다.
 function makeUtter(t, volume, rate){
@@ -846,10 +854,13 @@ function speakCard(btn, intro, body){
   speakActive = true;
   speakBtn = btn;
   // 제목 앞에 아무 말도 붙이지 않고 "오늘의 속담 / 오늘의 생활 상식"부터
-  // 그대로 읽는다. 제목과 본문은 한 문장으로 합친다.
-  const utter = makeUtter(intro + " " + body, 1, 0.85);
-  speakUtterances = [utter];
-  utter.onend = utter.onerror = () => {
+  // 그대로 읽는다. 다만 음성이 막 켜질 때 첫 글자가 잘리는 기기가 있어,
+  // 제목 맨 앞에 소리 없는 쉼표(…)를 넣어 그 쉼이 잘리더라도
+  // 제목 첫 글자는 온전히 나오게 한다. 제목과 본문은 따로 이어 읽는다.
+  const introUtter = makeUtter("… " + intro, 1, 0.85);
+  const bodyUtter = makeUtter(body, 1, 0.85);
+  speakUtterances = [introUtter, bodyUtter];
+  bodyUtter.onend = bodyUtter.onerror = () => {
     if (token !== speakToken) return;
     speakActive = false;
     speakBtn = null;
@@ -858,20 +869,33 @@ function speakCard(btn, intro, body){
     speakUtterances = [];
     resetVoiceBtns();
   };
-  // cancel() 직후 바로 speak()하면 일부 브라우저에서 새 음성이 취소되거나
-  // 이전 음성과 겹쳐 이상하게 들릴 수 있다. 아주 짧게 기다린 뒤 마지막
-  // 클릭의 음성만 시작한다. 빠르게 여러 번 눌러도 한 번만 처음부터 읽는다.
-  speakStartTimer = setTimeout(() => {
+  // cancel() 직후 바로 speak()하면 일부 브라우저·기기에서 새 음성의
+  // 앞부분이 잘리거나 이전 음성과 겹친다. 이전 음성이 완전히 멈춘 것을
+  // 확인하고 조금 더 기다린 뒤 마지막 클릭의 음성만 시작한다.
+  // 빠르게 여러 번 눌러도 한 번만 처음부터 읽는다.
+  let waited = 0;
+  const startWhenQuiet = () => {
     if (token !== speakToken || !speakActive) return;
-    speakStartTimer = null;
-    speechSynthesis.resume();
-    speechSynthesis.speak(utter);
-    // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
-    clearInterval(speakResumeTimer);
-    speakResumeTimer = setInterval(() => {
-      if (token === speakToken && speakActive) speechSynthesis.resume();
-    }, 5000);
-  }, 180);
+    if ((speechSynthesis.speaking || speechSynthesis.pending) && waited < 1000) {
+      waited += 60;
+      speakStartTimer = setTimeout(startWhenQuiet, 60);
+      return;
+    }
+    speakStartTimer = setTimeout(() => {
+      if (token !== speakToken || !speakActive) return;
+      speakStartTimer = null;
+      speechSynthesis.speak(introUtter);
+      speechSynthesis.speak(bodyUtter);
+      // 일부 브라우저에서 긴 문장이 중간에 멈추는 것을 막는다
+      clearInterval(speakResumeTimer);
+      speakResumeTimer = setInterval(() => {
+        if (token === speakToken && speakActive && speechSynthesis.paused) {
+          speechSynthesis.resume();
+        }
+      }, 5000);
+    }, 400);
+  };
+  speakStartTimer = setTimeout(startWhenQuiet, 60);
 }
 function showShareToast(msg){
   let toast = document.getElementById("shareToast");
