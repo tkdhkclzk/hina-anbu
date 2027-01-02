@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.json">
+<script>
+/* 안드로이드 크롬 설치 신호를 페이지 맨 처음부터 잡아둔다.
+   본문 끝 스크립트가 실행되기 전에 신호가 와도 놓치지 않기 위해서다. */
+window.__hinaInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  window.__hinaInstallPrompt=e;
+  try{ window.dispatchEvent(new Event('hina-install-ready')); }catch(err){}
+});
+</script>
 <meta name="theme-color" content="#8a4b00">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -978,10 +988,11 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
   var banner=document.getElementById('pwaInstallBanner');
   var btn=document.getElementById('pwaInstallBtn');
   var sub=document.getElementById('pwaInstallSub');
-  var deferred=null;
+  var deferred=window.__hinaInstallPrompt||null;
   var installing=false;
   var ua=navigator.userAgent||'';
   var isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var isAndroid=/Android/i.test(ua);
   var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
   var isKakao=/KAKAOTALK/i.test(ua);
   function show(){ if(!bannerHidden) banner.style.display='block'; }
@@ -990,6 +1001,7 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
     installing=true;
     var promptEvent=deferred;
     deferred=null;
+    window.__hinaInstallPrompt=null;
     banner.style.cursor='';
     try{ promptEvent.prompt(); }catch(e){ installing=false; return; }
     promptEvent.userChoice.then(function(c){
@@ -1057,32 +1069,68 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
     document.getElementById('pwaIosGuideOk').addEventListener('click',closeGuide);
     g.addEventListener('click',function(e){ if(e.target===g) closeGuide(); });
   }
+  function showAndroidGuide(){
+    var old=document.getElementById('pwaIosGuide'); if(old) old.remove();
+    var g=document.createElement('div'); g.id='pwaIosGuide';
+    g.setAttribute('style','position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);font-family:inherit;color:#1a1a1a');
+    var step='display:flex;gap:12px;align-items:flex-start;margin-top:16px';
+    var num='flex:0 0 auto;width:40px;height:40px;border-radius:50%;color:#fff;font-size:22px;font-weight:950;display:flex;align-items:center;justify-content:center';
+    var txt='font-size:20px;font-weight:900;line-height:1.5;padding-top:4px';
+    var small='display:block;font-size:15.5px;font-weight:700;line-height:1.55;color:#555;margin-top:3px';
+    g.innerHTML='<div style="position:absolute;left:12px;right:12px;bottom:86px;max-width:520px;max-height:calc(100vh - 110px);overflow-y:auto;margin:0 auto;background:#fff;border-radius:24px;padding:22px 20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.4);text-align:left">'
+      +'<button type="button" id="pwaIosGuideClose" aria-label="닫기" style="position:absolute;top:8px;right:12px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#666;padding:8px">✕</button>'
+      +'<div style="font-size:24px;font-weight:950;line-height:1.35;padding-right:34px">📱 바탕화면 바로가기 만들기</div>'
+      +'<div style="font-size:16px;font-weight:800;line-height:1.55;color:#444;margin-top:6px">순서대로 3번만 누르면 돼요. 천천히 따라 해보세요!</div>'
+      +'<div style="'+step+'"><div style="'+num+';background:#2563eb">1</div><div style="'+txt+'">화면 오른쪽 위에 있는 <span style="color:#2563eb">점 3개 버튼(⋮)</span>을 눌러줘<span style="'+small+'">주소창 오른쪽 끝에 있어요. 삼성 인터넷은 아래쪽 ≡ 버튼이에요!</span></div></div>'
+      +'<div style="'+step+'"><div style="'+num+';background:#9333ea">2</div><div style="'+txt+'">메뉴에서 <span style="color:#9333ea">“앱 설치”</span> 또는 <span style="color:#9333ea">“홈 화면에 추가”</span>를 눌러줘</div></div>'
+      +'<div style="'+step+'"><div style="'+num+';background:#0b7a55">3</div><div style="'+txt+'">창이 뜨면 <span style="color:#0b7a55">“설치”</span> 또는 <span style="color:#0b7a55">“추가”</span>를 눌러줘</div></div>'
+      +'<div style="margin-top:18px;background:#ecfdf5;border:2px solid #0b7a55;border-radius:16px;padding:14px 16px;font-size:18px;font-weight:900;line-height:1.6">🎉 끝! 바탕화면에 바로가기가 생겨요.<span style="'+small+'">다음부터는 바탕화면 바로가기만 누르면 편하게 들어올 수 있어요!</span></div>'
+      +'<button type="button" id="pwaIosGuideOk" style="margin-top:16px;width:100%;background:#2563eb;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:950;cursor:pointer">알겠어요, 해볼게요!</button>'
+      +'</div>';
+    document.body.appendChild(g);
+    function closeGuide(){ g.remove(); }
+    document.getElementById('pwaIosGuideClose').addEventListener('click',closeGuide);
+    document.getElementById('pwaIosGuideOk').addEventListener('click',closeGuide);
+    g.addEventListener('click',function(e){ if(e.target===g) closeGuide(); });
+  }
   document.getElementById('pwaInstallClose').addEventListener('click',function(e){
     e.stopPropagation();
     bannerHidden=true;
     banner.style.display='none';
     try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
   });
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault(); deferred=e; btn.style.display='block';
+  function applyInstallPrompt(){
+    if(!deferred) return;
+    btn.textContent='📱 바탕화면 바로가기 만들기';
+    btn.style.display='block';
     banner.style.cursor='pointer';
     banner.setAttribute('role','button');
     banner.setAttribute('aria-label','바탕화면 바로가기 만들기');
     sub.innerHTML='바탕화면에 바로가기만 만들어두면 다음부터 그걸 눌러 바로 들어와요. <b>이 칸을 누르면 바로가기 만드는 창이 떠요!</b>';
     show();
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e; window.__hinaInstallPrompt=e;
+    applyInstallPrompt();
+  });
+  window.addEventListener('hina-install-ready',function(){
+    deferred=window.__hinaInstallPrompt||deferred;
+    applyInstallPrompt();
   });
   function iosInstall(){ showIosGuide(); }
   btn.addEventListener('click',function(e){
     e.stopPropagation();
     if(deferred){ install(); return; }
     if(isKakao){ showKakaoGuide(); return; }
-    if(isIOS && isSafari){ iosInstall(); }
+    if(isIOS && isSafari){ iosInstall(); return; }
+    if(isAndroid){ showAndroidGuide(); }
   });
   banner.addEventListener('click',function(e){
     if(e.target && e.target.id==='pwaInstallClose') return;
     if(deferred){ install(); return; }
     if(isKakao){ showKakaoGuide(); return; }
-    if(isIOS && isSafari){ iosInstall(); }
+    if(isIOS && isSafari){ iosInstall(); return; }
+    if(isAndroid){ showAndroidGuide(); }
   });
   window.addEventListener('appinstalled',function(){ banner.style.display='none'; var f=document.getElementById('pwaInstallFab'); if(f) f.style.display='none'; });
   // 배너를 닫아도 언제든 다시 열 수 있는 작은 고정 버튼 (이미 설치해 앱으로 열면 위 standalone에서 종료돼 안 보임)
@@ -1094,7 +1142,8 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
     if(deferred){ install(); return; }
     if(isKakao){ showKakaoGuide(); return; }
     if(isIOS && isSafari){ iosInstall(); return; }
-    // 설치 창을 바로 못 띄우는 브라우저(삼성 인터넷 등): 배너를 다시 열어 메뉴 안내
+    if(isAndroid){ showAndroidGuide(); return; }
+    // 설치 창을 바로 못 띄우는 브라우저: 배너를 다시 열어 메뉴 안내
     bannerHidden=false;
     try{ localStorage.removeItem(KEY); }catch(e){}
     sub.innerHTML='브라우저 메뉴(<b>⋮</b>)를 눌러 <b>“홈 화면에 추가”</b>를 선택하면 바탕화면에 바로가기가 생겨요!';
@@ -1119,6 +1168,17 @@ document.getElementById("tipShareBtn").addEventListener("click", (ev) => {
     btn.style.display='block';
     banner.style.cursor='pointer';
     show();
+  } else if(isAndroid){
+    /* 안드로이드는 접속하자마자 바로가기 칸을 보여준다.
+       크롬 설치 신호가 이미 왔으면 누르는 즉시 설치 창이 뜨고,
+       아직 안 왔으면(삼성 인터넷 등) 누르면 만드는 방법이 크게 뜬다. */
+    var title=document.getElementById('pwaInstallTitle');
+    if(title) title.textContent='📱 바탕화면 바로가기 만들기';
+    btn.textContent='📱 바탕화면 바로가기 만들기';
+    btn.style.display='block';
+    banner.style.cursor='pointer';
+    show();
+    applyInstallPrompt();
   }
 })();
 </script>

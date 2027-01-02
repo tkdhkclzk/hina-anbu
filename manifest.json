@@ -3,9 +3,14 @@
   "short_name": "히나안부",
   "description": "어르신을 위한 큰 글씨 오늘의 속담, 생활 상식과 틀린그림찾기",
   "lang": "ko",
+  "id": ".",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#fff8ec",
   "theme_color": "#8a4b00",
   "icons": [
