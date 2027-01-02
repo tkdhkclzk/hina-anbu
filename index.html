@@ -1046,7 +1046,9 @@ const HIDDEN_IMG_ITEMS=[
   }
   easyBtn.addEventListener("click",()=>setMode(false));
   hardBtn.addEventListener("click",()=>setMode(true));
-  refreshBtn.addEventListener("click",()=>startGame(false,true,false,gameDone));
+  // 새 그림 버튼은 어느 것을 눌러도 시작 칸 없이 바로 찾는 중으로 시작한다.
+  // (예전에는 이 버튼만 gameDone일 때만 자동 시작이라, 상태가 어긋나면 시작 칸이 되살아났다)
+  refreshBtn.addEventListener("click",()=>startGame(false,true,false,true));
   againBtn.addEventListener("click",()=>startGame(false,true,false,true));
   document.getElementById("findNewInlineBtn").addEventListener("click",()=>startGame(false,true,false,true));
   document.getElementById("hintBtn").addEventListener("click",()=>{
