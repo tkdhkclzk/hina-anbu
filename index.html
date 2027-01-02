@@ -694,7 +694,7 @@ try {
     // feTurbulence+feDisplacementMap으로 선을 살짝 흔들어 사람이 손으로 그린 그림체로
     return `<svg class="scene-svg" viewBox="0 0 400 295" xmlns="http://www.w3.org/2000/svg"><defs><filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.8"/></filter><pattern id="newsDots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#7a5a30" opacity=".06"/></pattern></defs><g filter="url(#handDrawn)"><g transform="scale(1 1.18)">${ground(scene.ground)}${els}${decorFront(scene.ground)}</g></g><rect width="400" height="295" fill="url(#newsDots)" pointer-events="none"/>${hits}</svg>`;
   }
-  let currentDiff=null,currentFound=null,hintsLeft=3,gameStarted=false,gameSeq=0;
+  let currentDiff=null,currentFound=null,hintsLeft=3,gameStarted=false,gameDone=false,gameSeq=0;
   function startGame(todayFixed){
     gameSeq++;
     const rng=todayFixed?seeded(dayIndex*2654435761):null;
@@ -705,7 +705,7 @@ try {
     lastSceneIndex=idx; const scene=SCENES[idx];
     const total=hardMode?7:3;
     document.getElementById("findText").textContent=hardMode?"틀린 곳이 더 많아요. 그림 사이 빨간 칸을 누르고 천천히 살펴보세요.":"그림을 보고, 그림 사이 빨간 칸을 눌러 시작해 주세요.";
-    gameStarted=false;
+    gameStarted=false; gameDone=false;
     var sb=document.getElementById("findStartBtn");if(sb){sb.disabled=false;sb.classList.remove("small");sb.innerHTML=`▶️ 여기를 눌러 시작하기<span style="display:block;font-size:.78em;margin-top:2px">틀린 곳 ${total}곳</span>`;sb.style.background="#c62828";sb.style.opacity="1";sb.style.cursor="pointer";}
     msg.textContent="그림 사이 빨간 칸을 누르면 찾을 수 있어요."; againBtn.classList.remove("show");var nb2=document.getElementById("findNewInlineBtn");if(nb2)nb2.style.display="none";var tb2=document.getElementById("findNewTitleBtn");if(tb2)tb2.style.display="none";
     // 후보는 요소가 아니라 부분 단위: 집 굴뚝과 문·창문처럼 한 요소의 2곳도 각각 한 곳씩 센다
@@ -761,7 +761,7 @@ try {
           if(window.__anbu){window.__anbu.findFound=found;window.__anbu.findTotal=total;}
           document.querySelectorAll(`.diff-el[data-i="${best}"]`).forEach(el=>el.classList.add("found"));
           var sb3=document.getElementById("findStartBtn");if(sb3&&found<total)sb3.innerHTML=`🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">${total-found}곳</span>`;
-          if(found>=total){var sb2=document.getElementById("findStartBtn");if(sb2){sb2.textContent="🎉 다 찾았어요!";sb2.classList.add("small");sb2.disabled=true;sb2.style.background="#2e7d32";sb2.style.cursor="default";}msg.textContent="🎉 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";var tb=document.getElementById("findNewTitleBtn");if(tb)tb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();const seq=gameSeq;setTimeout(()=>{if(seq===gameSeq)startGame(false);},2500);}
+          if(found>=total){gameDone=true;gameStarted=false;var sb2=document.getElementById("findStartBtn");if(sb2){sb2.innerHTML="🎉 축하해요! 다 찾았어요!<span style=\"display:block;font-size:.92em;margin-top:4px\">🔄 새 그림</span>";sb2.classList.remove("small");sb2.disabled=false;sb2.style.background="#2e7d32";sb2.style.opacity="1";sb2.style.cursor="pointer";}msg.textContent="🎉 축하해요! 다 찾았어요! 꽃 도장을 찍었어요 🌸";againBtn.classList.add("show");var nb=document.getElementById("findNewInlineBtn");if(nb)nb.style.display="inline-block";var tb=document.getElementById("findNewTitleBtn");if(tb)tb.style.display="inline-block";if(window.__anbu)window.__anbu.findDone=true;if(typeof saveStamp==="function")saveStamp();}
           else msg.textContent=`잘 찾으셨어요! 틀린 곳 ${total-found}곳`;
           return;
         }
@@ -797,6 +797,7 @@ try {
     msg.textContent=`💡 연한 빨간 동그라미가 힌트예요. 힌트 ${hintsLeft}번 남았어요.`;
   });
   document.getElementById("findStartBtn").addEventListener("click",function(){
+    if(gameDone){startGame(false);return;}
     if(gameStarted) return;
     gameStarted=true;
     var m=this.textContent.match(/(\d+)곳/);this.innerHTML='🔍 찾는 중... · 틀린 곳 <span class="remain-num" style="color:#d40000;background:#fff;border-radius:999px;padding:1px 10px;font-weight:900">'+(m?m[1]:"3")+"곳</span>";
